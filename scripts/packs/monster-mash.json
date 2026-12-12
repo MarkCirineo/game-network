@@ -1,0 +1,127 @@
+{
+  "id": "monster-mash",
+  "name": "Monster Mash",
+  "packLine": "This set is friendly, cute monsters (not scary). Smiling, kid-friendly, original designs that don't resemble any existing cartoon or movie characters.",
+  "cards": [
+    {
+      "id": "boris",
+      "name": "Boris",
+      "prompt": "Boris: a smooth purple monster with two eyes, two small curved cream horns, two little fangs in a big smile, wearing a red bow tie. Light yellow background."
+    },
+    {
+      "id": "mona",
+      "name": "Mona",
+      "prompt": "Mona: a fluffy pink furry monster with three eyes in a row, two thin antennae with round tips, no horns, no fangs, a white flower tucked behind one antenna. Light blue background."
+    },
+    {
+      "id": "grub",
+      "name": "Grub",
+      "prompt": "Grub: a smooth green monster with two eyes, two thin antennae, darker green spots on its head, two little fangs in a wide grin. Light orange background."
+    },
+    {
+      "id": "fang",
+      "name": "Fang",
+      "prompt": "Fang: a smooth blue monster with ONE large eye in the middle of its face, two pointed cream horns, a toothy smile with two fangs, an oval-shaped head. Light peach background."
+    },
+    {
+      "id": "wanda",
+      "name": "Wanda",
+      "prompt": "Wanda: a fluffy yellow furry monster with two eyes, two curly cream horns, a gentle closed-mouth smile with no fangs, wearing a red and white striped scarf. Light purple background."
+    },
+    {
+      "id": "gloop",
+      "name": "Gloop",
+      "prompt": "Gloop: a smooth orange blob monster with three eyes (one big in the middle, two smaller), darker orange spots, no horns, no antennae, a happy open smile with no fangs. Light teal background."
+    },
+    {
+      "id": "mabel",
+      "name": "Mabel",
+      "prompt": "Mabel: a fluffy orange furry monster with ONE big eye wearing a gold monocle, two thin antennae, no horns, a sweet closed smile with no fangs. Light green background."
+    },
+    {
+      "id": "bix",
+      "name": "Bix",
+      "prompt": "Bix: a smooth blue monster with two eyes, darker blue spots, two little fangs in a grin, wearing a red baseball cap. Light yellow background."
+    },
+    {
+      "id": "wisp",
+      "name": "Wisp",
+      "prompt": "Wisp: a smooth light-purple monster with a tall teardrop-shaped head, ONE big eye, two thin antennae, no horns, no fangs, a small shy smile. Light mint background."
+    },
+    {
+      "id": "hex",
+      "name": "Hex",
+      "prompt": "Hex: a smooth yellow monster with three eyes in a triangle, two short pointed horns, a wide smile with two fangs. Light blue background."
+    },
+    {
+      "id": "pip",
+      "name": "Pip",
+      "prompt": "Pip: a small round smooth pink monster with two big eyes, two tiny horns, darker pink spots on its cheeks and head, a happy closed smile with no fangs. Light green background."
+    },
+    {
+      "id": "snork",
+      "name": "Snork",
+      "prompt": "Snork: a shaggy green furry monster with two eyes, a big grin with two fangs, no horns, no antennae, no spots. Light pink background."
+    },
+    {
+      "id": "tully",
+      "name": "Tully",
+      "prompt": "Tully: a fluffy blue furry monster with three eyes in a row, no horns, no fangs, wearing big red over-ear headphones, a relaxed smile. Light orange background."
+    },
+    {
+      "id": "ozzy",
+      "name": "Ozzy",
+      "prompt": "Ozzy: a smooth pink monster with ONE big eye, two curved horns, darker pink spots, a happy smile with no fangs. Light teal background."
+    },
+    {
+      "id": "razz",
+      "name": "Razz",
+      "prompt": "Razz: a smooth purple monster with two eyes, two thin antennae with star-shaped tips, lighter purple spots, a cheeky smile with no fangs, no horns. Light yellow background."
+    },
+    {
+      "id": "fizz",
+      "name": "Fizz",
+      "prompt": "Fizz: a smooth yellow monster with ONE big eye, a grin with two fangs, no horns, wearing a striped party hat. Light purple background."
+    },
+    {
+      "id": "gubbo",
+      "name": "Gubbo",
+      "prompt": "Gubbo: a big fluffy green furry monster with two small eyes, two large curved horns, a goofy closed smile with no fangs, no spots. Light peach background."
+    },
+    {
+      "id": "lumpy",
+      "name": "Lumpy",
+      "prompt": "Lumpy: a lumpy smooth orange monster with three eyes of different sizes, two stubby horns, darker orange spots, a wide smile with no fangs. Light blue background."
+    },
+    {
+      "id": "nib",
+      "name": "Nib",
+      "prompt": "Nib: a small smooth blue monster with two big eyes, two thin antennae, a pink hair bow on top of its head, a sweet smile with no fangs, no horns. Light yellow background."
+    },
+    {
+      "id": "doodle",
+      "name": "Doodle",
+      "prompt": "Doodle: a shaggy pink furry monster with two eyes, a big grin with two fangs, no horns, no antennae. Light mint background."
+    },
+    {
+      "id": "moxie",
+      "name": "Moxie",
+      "prompt": "Moxie: a smooth yellow monster with two eyes, two curved horns, darker yellow spots, wearing round gold hoop earrings, a confident smile with no fangs. Light purple background."
+    },
+    {
+      "id": "squib",
+      "name": "Squib",
+      "prompt": "Squib: a smooth purple monster with three eyes in a row, all three behind one wide pair of round glasses, a smile with two fangs, no horns. Light green background."
+    },
+    {
+      "id": "bramble",
+      "name": "Bramble",
+      "prompt": "Bramble: a shaggy green furry monster with two eyes, two big curved horns, a wide grin with two fangs. Light orange background."
+    },
+    {
+      "id": "kip",
+      "name": "Kip",
+      "prompt": "Kip: a smooth orange monster with ONE big eye, two small horns poking through a knitted blue beanie, two thin antennae, a happy smile with no fangs. Light blue background."
+    }
+  ]
+}
