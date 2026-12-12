@@ -1,6 +1,7 @@
 // ============================================================
 // ArcadeKit — Robots.txt
-// Allows all crawlers on public pages, blocks /room/ and /api/.
+// Allows all crawlers on public pages, blocks /api/. Room pages
+// stay crawlable so Google can see their noindex and drop them.
 // ============================================================
 
 import type { MetadataRoute } from "next";
@@ -13,7 +14,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/room/", "/api/"],
+      disallow: ["/api/"],
     },
     sitemap: `${BASE_URL}/sitemap.xml`,
   };

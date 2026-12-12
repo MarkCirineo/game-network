@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Clock, Play, Wrench } from "lucide-react";
+import { AdSlot } from "@/components/ads/AdSlot";
 import { getGuide, allGuides, guideIds } from "@/lib/content/game-guides";
 import { TableOfContents, type TocItem } from "@/components/content/TableOfContents";
 import { AffiliateLink } from "@/components/content/AffiliateLink";
@@ -374,6 +375,8 @@ export default async function HowToPlayPage({ params }: Props) {
                 </p>
               </section>
             )}
+
+            <AdSlot placement="content" className="mt-14" />
 
             {/* Bottom CTA */}
             <div className="mt-14 rounded-2xl border border-white/5 bg-surface p-8 text-center">

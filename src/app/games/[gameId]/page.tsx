@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import { BookOpen, Clock, Layers, Users } from "lucide-react";
 import { CreateRoomButton } from "@/components/game/CreateRoomButton";
 import { JoinRoomForm } from "@/components/game/JoinRoomForm";
+import { AdSlot } from "@/components/ads/AdSlot";
 import { gameCatalog, getCatalogGame } from "@/lib/gameCatalog";
 
 type Props = {
@@ -149,6 +150,8 @@ export default async function GameDetailPage({ params }: Props) {
             </span>
           ))}
         </div>
+
+        <AdSlot placement="content" className="mt-10" />
       </div>
     </div>
   );

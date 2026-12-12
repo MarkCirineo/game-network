@@ -36,6 +36,7 @@ import type {
   GameResultProps,
 } from "@/games/types";
 import type { ComponentType } from "react";
+import { AdSlot } from "@/components/ads/AdSlot";
 
 interface GameShellProps {
   roomCode: string;
@@ -469,6 +470,7 @@ export function GameShell({
                     ) : undefined
                   }
                 />
+                <AdSlot placement="afterGame" className="mx-auto mt-6 max-w-lg xl:max-w-2xl" />
               </motion.div>
             )}
           </AnimatePresence>

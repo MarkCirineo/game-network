@@ -1,23 +1,24 @@
 // ============================================================
 // ArcadeKit — AdSense Ad Slot
-// Renders a Google AdSense ad unit, or a dev placeholder when
-// the ADSENSE_ID env var is not configured.
+// Renders the AdSense unit for a named placement (see lib/ads).
+// Renders nothing in production until both the publisher ID and
+// that placement's unit ID are set; shows a labelled placeholder
+// in development so placements can be checked by eye.
+// Never place one inside active gameplay.
 // ============================================================
 
 "use client";
 
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { ADSENSE_ID, AD_SLOTS, type AdPlacement } from "@/lib/ads";
 
 type AdFormat = "auto" | "rectangle" | "horizontal" | "vertical";
 
 interface AdSlotProps {
-  /** AdSense ad unit slot ID (e.g. "1234567890") */
-  slot: string;
+  placement: AdPlacement;
   /** Ad layout format — controls sizing and AdSense data-ad-format */
   format?: AdFormat;
-  /** Whether the ad is responsive (default: true) */
-  responsive?: boolean;
   className?: string;
 }
 
@@ -34,63 +35,57 @@ const FORMAT_MIN_HEIGHTS: Record<AdFormat, string> = {
   auto: "min-h-[100px]",
 };
 
-const adsenseId = process.env.NEXT_PUBLIC_ADSENSE_ID;
-
-export function AdSlot({
-  slot,
-  format = "auto",
-  responsive = true,
-  className,
-}: AdSlotProps) {
-  const adRef = useRef<HTMLModElement>(null);
+export function AdSlot({ placement, format = "auto", className }: AdSlotProps) {
+  const slot = AD_SLOTS[placement];
+  const live = Boolean(ADSENSE_ID && slot);
   const pushed = useRef(false);
 
   useEffect(() => {
-    // Only push once per mount, and only when AdSense is configured
-    if (!adsenseId || pushed.current) return;
-
+    // Only push once per mount, and only for a configured unit
+    if (!live || pushed.current) return;
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
       pushed.current = true;
     } catch {
-      // AdSense script may not have loaded yet — fail silently
+      // AdSense script may not have loaded yet (or is blocked)
     }
-  }, []);
+  }, [live]);
 
   const minHeight = FORMAT_MIN_HEIGHTS[format];
 
-  // --- No AdSense ID configured ---
-  if (!adsenseId) {
-    // In production, render nothing
+  if (!live) {
     if (process.env.NODE_ENV !== "development") return null;
-
-    // In development, show a visible placeholder
     return (
       <div
         className={cn(
-          "flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-white/10 bg-white/5",
+          "flex w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-white/10 bg-white/5",
           minHeight,
           className
         )}
       >
         <span className="text-xs font-medium text-text-muted">
-          Ad Slot: {slot}
+          Ad: {placement}
         </span>
-        <span className="text-[10px] text-text-muted/60">{format}</span>
+        <span className="text-[10px] text-text-muted/60">
+          {slot ? format : "no unit ID yet"}
+        </span>
       </div>
     );
   }
 
-  // --- AdSense is configured ---
   return (
-    <ins
-      ref={adRef}
-      className={cn("adsbygoogle block", minHeight, className)}
-      style={{ display: "block" }}
-      data-ad-client={adsenseId}
-      data-ad-slot={slot}
-      data-ad-format={format}
-      {...(responsive && { "data-full-width-responsive": "true" })}
-    />
+    <div className={cn("w-full", className)}>
+      <p className="mb-1 text-center text-[10px] uppercase tracking-wider text-text-muted/60">
+        Advertisement
+      </p>
+      <ins
+        className={cn("adsbygoogle block", minHeight)}
+        style={{ display: "block" }}
+        data-ad-client={ADSENSE_ID}
+        data-ad-slot={slot}
+        data-ad-format={format}
+        data-full-width-responsive="true"
+      />
+    </div>
   );
 }

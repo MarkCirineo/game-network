@@ -15,6 +15,7 @@ import { Users, Play, CheckCircle2, Settings, Loader2 } from "lucide-react";
 import type { PlayerInfo, SpectatorInfo } from "../../../shared/messages";
 import type { GameOptionSchema } from "../../../shared/gameOptions";
 import type { GameDefinition } from "@/games/types";
+import { AdSlot } from "@/components/ads/AdSlot";
 
 interface GameLobbyProps {
   roomCode: string;
@@ -275,6 +276,11 @@ export function GameLobby({
             }}
           />
         ))}
+      </motion.div>
+
+      {/* Kept below the waiting dots, well away from Start / Ready */}
+      <motion.div variants={item} className="mt-4">
+        <AdSlot placement="lobby" />
       </motion.div>
     </motion.div>
   );
