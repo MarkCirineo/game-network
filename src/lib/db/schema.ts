@@ -181,3 +181,23 @@ export const ownedPack = pgTable(
   },
   (table) => [primaryKey({ columns: [table.userId, table.packId] })],
 );
+
+// One free game per paid pack per device, no account needed. The
+// device is a random id in an httpOnly cookie; the network is a keyed
+// hash of the IP (the raw address is never stored) and caps how many
+// trials one network can start a day, so clearing cookies doesn't
+// mean endless free games. See src/lib/trials.ts.
+export const packTrial = pgTable(
+  "pack_trial",
+  {
+    deviceId: text("device_id").notNull(),
+    packId: text("pack_id").notNull(),
+    ipHash: text("ip_hash").notNull(),
+    roomCode: text("room_code").notNull(),
+    startedAt: timestamp("started_at").defaultNow().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.deviceId, table.packId] }),
+    index("pack_trial_ip_started_idx").on(table.ipHash, table.startedAt),
+  ],
+);

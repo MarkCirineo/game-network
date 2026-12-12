@@ -11,7 +11,7 @@ import type { PlayerInfo, GameStatus } from '../../../shared/messages.js';
 import type { GameOptionSchema } from '../../../shared/gameOptions.js';
 import { getBoard, DEFAULT_BOARD_ID } from '../../../shared/boards/index.js';
 import { getPack } from '../../../shared/boards/packs.js';
-import { verifyPackPass } from '../../../shared/packPass.js';
+import { checkPackPass } from '../../../shared/packPass.js';
 import {
   normalizeQuestion,
   RULE_OUT_MAX_HISTORY,
@@ -61,7 +61,11 @@ export class RuleOutEngine extends GameEngine {
 
   /** The schema options plus the board (a known board id, else the default) */
   describeOptions(options: Record<string, unknown>): Record<string, string | number> {
-    return { ...super.describeOptions(options), board: getBoard(options.board).id };
+    return {
+      ...super.describeOptions(options),
+      board: getBoard(options.board).id,
+      trial: options.boardTrial === true ? 1 : 0,
+    };
   }
 
   /**
@@ -76,10 +80,15 @@ export class RuleOutEngine extends GameEngine {
     const { boardPass, ...rest } = options;
     const pack = getPack(rest.board);
     if (!pack) return { ok: true, options: { ...rest, board: DEFAULT_BOARD_ID } };
-    if (pack.access === 'free' || verifyPackPass(boardPass, pack.id, roomCode)) {
-      return { ok: true, options: rest };
-    }
+    if (pack.access === 'free') return { ok: true, options: rest };
+    const pass = checkPackPass(boardPass, pack.id, roomCode);
+    if (pass) return { ok: true, options: pass.trial ? { ...rest, boardTrial: true } : rest };
     return { ok: false, message: `The host can't use the ${pack.name} pack. Pick another board.` };
+  }
+
+  /** A free trial is one game: a rematch sends the room back to the lobby */
+  allowsRematch(options: Record<string, unknown>): boolean {
+    return options.boardTrial !== true;
   }
 
   createInitialState(players: PlayerInfo[], options?: Record<string, unknown>): RuleOutState {
@@ -104,6 +113,7 @@ export class RuleOutEngine extends GameEngine {
         cards: board.cards,
         questions: board.questions ?? [],
       },
+      trial: options?.boardTrial === true,
       players: ids,
       playerNames,
       secrets: {

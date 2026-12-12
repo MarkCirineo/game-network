@@ -6,6 +6,9 @@
 // short-lived pass for that board in that room. The game server
 // checks the signature before starting the game.
 //
+// A trial pass (t: 1) lets a host play one free game on a paid pack
+// they don't own; the game server won't rematch on it.
+//
 // Format: base64url(JSON payload) + "." + base64url(HMAC-SHA256)
 // Both sides read PACK_PASS_SECRET. Outside production a fixed dev
 // secret is used when it's missing, so local servers need no setup.
@@ -25,6 +28,8 @@ interface PackPassPayload {
   r: string;
   /** Expiry, ms since epoch */
   e: number;
+  /** 1 for a one-game free trial */
+  t?: 1;
 }
 
 function secret(): string | null {
@@ -37,31 +42,63 @@ function sign(data: string, key: string): string {
   return createHmac("sha256", key).update(data).digest("base64url");
 }
 
-/** Sign a pass for one board in one room. Throws when the secret is missing in production. */
-export function createPackPass(boardId: string, roomCode: string, now = Date.now()): string {
+/**
+ * Sign a pass for one board in one room (a one-game trial when `trial`).
+ * Throws when the secret is missing in production.
+ */
+export function createPackPass(
+  boardId: string,
+  roomCode: string,
+  { trial = false, now = Date.now() }: { trial?: boolean; now?: number } = {},
+): string {
   const key = secret();
   if (!key) throw new Error("PACK_PASS_SECRET is not set");
   const payload: PackPassPayload = { b: boardId, r: roomCode.toUpperCase(), e: now + PACK_PASS_TTL_MS };
+  if (trial) payload.t = 1;
   const data = Buffer.from(JSON.stringify(payload)).toString("base64url");
   return `${data}.${sign(data, key)}`;
 }
 
-/** True when the pass is genuine, unexpired, and for this board in this room. */
-export function verifyPackPass(pass: unknown, boardId: string, roomCode: string, now = Date.now()): boolean {
+/**
+ * Check a pass: null unless it is genuine, unexpired, and for this board
+ * in this room; otherwise whether it is a one-game trial.
+ */
+export function checkPackPass(
+  pass: unknown,
+  boardId: string,
+  roomCode: string,
+  now = Date.now(),
+): { trial: boolean } | null {
   const key = secret();
-  if (!key || typeof pass !== "string" || pass.length > 512) return false;
+  if (!key || typeof pass !== "string" || pass.length > 512) return null;
 
   const [data, signature, extra] = pass.split(".");
-  if (!data || !signature || extra !== undefined) return false;
+  if (!data || !signature || extra !== undefined) return null;
 
   const expected = Buffer.from(sign(data, key));
   const given = Buffer.from(signature);
-  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return false;
+  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
 
   try {
     const payload = JSON.parse(Buffer.from(data, "base64url").toString()) as PackPassPayload;
-    return payload.b === boardId && payload.r === roomCode.toUpperCase() && payload.e > now;
+    if (payload.b !== boardId || payload.r !== roomCode.toUpperCase() || payload.e <= now) return null;
+    return { trial: payload.t === 1 };
   } catch {
-    return false;
+    return null;
   }
+}
+
+/** True when the pass is genuine, unexpired, and for this board in this room. */
+export function verifyPackPass(pass: unknown, boardId: string, roomCode: string, now = Date.now()): boolean {
+  return checkPackPass(pass, boardId, roomCode, now) !== null;
+}
+
+/**
+ * Keyed hash (same secret as passes) for values we only need to compare,
+ * never read back, such as a visitor's IP address for the trial cap.
+ */
+export function keyedHash(value: string): string {
+  const key = secret();
+  if (!key) throw new Error("PACK_PASS_SECRET is not set");
+  return createHmac("sha256", `${key}:hash`).update(value).digest("base64url");
 }
