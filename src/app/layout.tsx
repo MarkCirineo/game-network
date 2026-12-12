@@ -72,6 +72,18 @@ export default function RootLayout({
       className={`${inter.variable} ${spaceGrotesk.variable} dark`}
       suppressHydrationWarning
     >
+      <head>
+        {/* Google AdSense — only when NEXT_PUBLIC_ADSENSE_ID is set. A plain
+            async tag in the server HTML (not next/script, which adds it
+            client-side) so AdSense's site check can find it. */}
+        {adsenseId && (
+          <script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseId}`}
+            crossOrigin="anonymous"
+          />
+        )}
+      </head>
       <body className="min-h-dvh flex flex-col bg-background text-foreground antialiased">
         <TooltipProvider>
           <Header />
@@ -80,14 +92,6 @@ export default function RootLayout({
           <CookieConsent />
           <Toaster position="bottom-center" richColors />
         </TooltipProvider>
-        {/* Google AdSense — only loads when NEXT_PUBLIC_ADSENSE_ID is set */}
-        {adsenseId && (
-          <Script
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseId}`}
-            crossOrigin="anonymous"
-            strategy="afterInteractive"
-          />
-        )}
         {process.env.NODE_ENV === "production" && (
           <Script
             // Loaded straight from Umami, not proxied through our domain:
