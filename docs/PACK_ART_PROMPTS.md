@@ -4,7 +4,18 @@ Prompts for the three launch packs: **Monster Mash** (free with an account),
 **Dogs** and **Fantasy** (paid). Each pack is 24 cards in the same style as
 the Classic board.
 
-## How to generate
+## Generating with the API (scripts/pack-art.mjs)
+
+Claude writes a pack spec at `scripts/packs/<pack>.json` (pack line plus
+one prompt per card) and runs `scripts/pack-art.mjs`. It sends the style
+message below and the Classic references for each card, saves the results to
+`art/<pack>/`, and `--publish` (in WSL) writes 384px WebP to
+`public/boards/<pack>/`. Spending guards: Google prepaid credit with
+auto-reload off, a `--dry-run` preview, a "yes" prompt, at most 30 images per
+run, and a local $5 ledger (`art/.spend-ledger.json`). See the header of the
+script for every command.
+
+## How to generate by hand
 
 1. Open [gemini.google.com](https://gemini.google.com) and start a **new plain
    chat for each pack**. A chat remembers the references and earlier results,

@@ -14,7 +14,8 @@
     "db:down": "docker compose -f docker/docker-compose.dev.yml down",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file=.env.local scripts/migrate.mjs",
-    "auth:schema": "auth generate --config src/lib/auth.ts --output /tmp/better-auth-schema.ts -y"
+    "auth:schema": "auth generate --config src/lib/auth.ts --output /tmp/better-auth-schema.ts -y",
+    "pack-art": "node --env-file-if-exists=.env.local scripts/pack-art.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
