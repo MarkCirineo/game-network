@@ -166,7 +166,8 @@ export interface DailyPlayRound {
  * are in shared/boards/packs.ts). Packs that are free with an account
  * need no row. `source` is "purchase" for a Stripe checkout (with its
  * session id, so a repeated webhook can't add a pack twice) or
- * "grant" for packs given by hand.
+ * "grant" for packs given by hand (and Monster Mash for accounts made
+ * while it was free with an account: drizzle/0005_grant_monster_mash.sql).
  */
 export const ownedPack = pgTable(
   "owned_pack",

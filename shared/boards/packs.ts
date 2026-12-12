@@ -4,6 +4,8 @@
 //   free     — anyone, no account
 //   account  — any signed-in host (free with an account)
 //   paid     — hosts who bought the pack
+// A seasonal pack is free with an account until its freeUntil time,
+// then paid for everyone (no grants: the date is shown from the start).
 // Only the host needs access: everyone who joins the room plays
 // on the host's board, with or without an account.
 // A pack's id is its board id.
@@ -18,9 +20,12 @@ export interface BoardPack {
   emoji: string;
   /** One line shown on the pack card */
   tagline: string;
-  access: PackAccess;
+  /** Who can host it right now (a seasonal pack's changes on its own) */
+  readonly access: PackAccess;
   /** Price in US cents when bought on its own (paid packs only) */
   priceCents?: number;
+  /** Seasonal packs: free with an account until this ISO time, then paid */
+  freeUntil?: string;
 }
 
 // Prices aren't final: change them here before launch. Stripe adds
@@ -33,6 +38,32 @@ export const PACK_BUNDLE_PRICE_CENTS = 499;
 /** The bundle never costs less than this, however many packs are owned */
 const MIN_BUNDLE_PRICE_CENTS = 99;
 
+/**
+ * A pack that's free with an account until `freeUntil`, then paid.
+ * `access` is a getter, so it's worked out each time it's read and
+ * the switch happens without a deploy or restart (servers and
+ * browsers each use their own clock; the pack pass is what counts).
+ */
+function seasonalPack(pack: Omit<BoardPack, "access"> & { freeUntil: string }): BoardPack {
+  const until = Date.parse(pack.freeUntil);
+  return {
+    ...pack,
+    get access(): PackAccess {
+      return Date.now() < until ? "account" : "paid";
+    },
+  };
+}
+
+/** "Jan 6": the last day a seasonal pack is free (US Eastern), or null */
+export function freeUntilLabel(pack: BoardPack): string | null {
+  if (!pack.freeUntil || pack.access !== "account") return null;
+  return new Date(Date.parse(pack.freeUntil) - 1).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "America/New_York",
+  });
+}
+
 export const BOARD_PACKS: readonly BoardPack[] = [
   {
     id: "classic",
@@ -41,19 +72,24 @@ export const BOARD_PACKS: readonly BoardPack[] = [
     tagline: "24 everyday faces. Always free.",
     access: "free",
   },
-  {
+  // Free with an account through Jan 6, 2027 (US Eastern), then paid
+  seasonalPack({
     id: "christmas",
     name: "Christmas",
     emoji: "🎄",
     tagline: "Elves, snowmen, reindeer and gingerbread.",
-    access: "account",
-  },
+    priceCents: PACK_PRICE_CENTS,
+    freeUntil: "2027-01-07T05:00:00Z",
+  }),
+  // Was free with an account until Dec 2026; accounts from then keep it
+  // (drizzle/0005_grant_monster_mash.sql)
   {
     id: "monster-mash",
     name: "Monster Mash",
     emoji: "🎃",
     tagline: "Friendly monsters with fangs, horns and extra eyes.",
-    access: "account",
+    access: "paid",
+    priceCents: PACK_PRICE_CENTS,
   },
   {
     id: "dogs",
@@ -73,14 +109,23 @@ export const BOARD_PACKS: readonly BoardPack[] = [
   },
 ];
 
+/**
+ * Packs an account can own: paid packs, and seasonal packs (a bundle
+ * bought while one is free includes it, so it stays after its free
+ * time ends).
+ */
+export function isOwnable(pack: BoardPack): boolean {
+  return pack.access === "paid" || Boolean(pack.freeUntil);
+}
+
+/** What a bundle checkout gives this buyer: every ownable pack they don't have */
+export function bundleContents(owned: ReadonlySet<string>): BoardPack[] {
+  return BOARD_PACKS.filter((p) => isOwnable(p) && !owned.has(p.id));
+}
+
 export function getPack(id: unknown): BoardPack | undefined {
   return typeof id === "string" ? BOARD_PACKS.find((p) => p.id === id) : undefined;
 }
-
-/** Packs that have to be bought */
-export const PAID_PACK_IDS: readonly string[] = BOARD_PACKS.filter((p) => p.access === "paid").map(
-  (p) => p.id,
-);
 
 /**
  * What "all packs" costs someone who already owns some of them: the

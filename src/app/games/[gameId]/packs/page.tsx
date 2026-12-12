@@ -22,7 +22,13 @@ import { DEVICE_COOKIE, readDeviceId, usedTrialPackIds } from "@/lib/trials";
 import { fulfillCheckout, type FulfilledCheckout } from "@/lib/packPurchases";
 import { stripeConfigured } from "@/lib/stripe";
 import { getBoard } from "../../../../../shared/boards";
-import { bundlePriceCents, formatPrice, getPack } from "../../../../../shared/boards/packs";
+import {
+  bundleContents,
+  bundlePriceCents,
+  formatPrice,
+  freeUntilLabel,
+  getPack,
+} from "../../../../../shared/boards/packs";
 import { AutoCheckout, BuyButton } from "./BuyButton";
 import { PurchaseTracker } from "./PurchaseTracker";
 
@@ -47,8 +53,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 function statusLabel(pack: PackWithStatus): string {
   if (pack.access === "free") return "Free";
-  if (pack.access === "account") return "Free with an account";
-  return pack.owned ? "Owned" : formatPrice(pack.priceCents ?? 0);
+  if (pack.owned) return "Owned";
+  if (pack.access === "account") {
+    const until = freeUntilLabel(pack);
+    return until ? `Free with an account until ${until}` : "Free with an account";
+  }
+  return formatPrice(pack.priceCents ?? 0);
 }
 
 /** Record a checkout the buyer just came back from, if it's theirs and paid */
@@ -77,9 +87,16 @@ export default async function PacksPage({ params, searchParams }: Props) {
 
   const owned = new Set(packs.filter((p) => p.owned).map((p) => p.id));
   const bundlePrice = bundlePriceCents(owned);
-  const bundlePacks = packs.filter((p) => p.access === "paid" && !p.owned);
-  const bundleSeparately = bundlePacks.reduce((sum, p) => sum + (p.priceCents ?? 0), 0);
+  const bundlePacks = bundleContents(owned);
+  const bundleSeparately = bundlePacks
+    .filter((p) => p.access === "paid")
+    .reduce((sum, p) => sum + (p.priceCents ?? 0), 0);
+  // A seasonal pack that's free right now, which the bundle lets you keep
+  const bundleKeeps = bundlePacks.find((p) => freeUntilLabel(p));
   const buyingOpen = stripeConfigured();
+  // The pack an account gets for free, for the sign-in prompt
+  const accountPack = packs.find((p) => p.access === "account");
+  const accountPackUntil = accountPack ? freeUntilLabel(accountPack) : null;
   const signInHref = (hash = "") => `/sign-in?next=${encodeURIComponent(`${PACKS_PATH}${hash}`)}`;
 
   // ?buy=<pack> means "buy this now" (the unlock button after a free
@@ -137,12 +154,15 @@ export default async function PacksPage({ params, searchParams }: Props) {
               <Link href={signInHref()} className="font-semibold text-cyan hover:text-cyan/80">
                 Sign in or create a free account
               </Link>{" "}
-              to play Monster Mash for free. Accounts are optional, and Classic never needs one.
+              {accountPack
+                ? ` to play ${accountPack.name} for free${accountPackUntil ? ` until ${accountPackUntil}` : ""}.`
+                : " to unlock packs."}{" "}
+              Accounts are optional, and Classic never needs one.
             </p>
           </div>
         )}
 
-        {/* All the paid packs the viewer is missing, for less */}
+        {/* All the packs the viewer is missing, for less */}
         {bundlePrice !== null && (
           <section className="mt-6 flex flex-col gap-4 rounded-2xl border border-amber/20 bg-amber/5 p-4 md:flex-row md:items-center md:justify-between md:p-5">
             <div className="flex items-start gap-3">
@@ -157,7 +177,8 @@ export default async function PacksPage({ params, searchParams }: Props) {
                   {bundleSeparately > bundlePrice && (
                     <> instead of {formatPrice(bundleSeparately)} separately</>
                   )}
-                  . Yours to keep.
+                  . Yours to keep
+                  {bundleKeeps && <>, including {bundleKeeps.name} after {freeUntilLabel(bundleKeeps)}</>}.
                 </p>
               </div>
             </div>
@@ -207,6 +228,12 @@ export default async function PacksPage({ params, searchParams }: Props) {
                   </span>
                 </div>
                 <p className="mt-1 text-sm text-text-secondary">{pack.tagline}</p>
+                {freeUntilLabel(pack) && !pack.owned && (
+                  <p className="mt-1 text-xs text-cyan">
+                    Free with an account through {freeUntilLabel(pack)}. After that it&apos;s{" "}
+                    {formatPrice(pack.priceCents ?? 0)}, like the other packs.
+                  </p>
+                )}
                 <p className="mt-1 text-xs text-text-muted">{board.cards.length} cards</p>
 
                 <div className="mt-4 flex flex-1 flex-wrap items-end gap-3">

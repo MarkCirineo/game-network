@@ -17,16 +17,19 @@ import { cn } from '@/lib/utils';
 import { openSignInTab, SIGN_IN_TAB_HREF } from '@/lib/signInTab';
 import type { LobbyOptionsProps } from '@/games/types';
 import { getBoard, DEFAULT_BOARD_ID } from '../../../shared/boards';
-import { BOARD_PACKS } from '../../../shared/boards/packs';
+import { BOARD_PACKS, freeUntilLabel } from '../../../shared/boards/packs';
 import { PACKS_PATH, usePackStatuses, type PackWithStatus } from './packs';
 
 function badge(pack: PackWithStatus | undefined): { text: string; tone: string } {
   if (!pack) return { text: '', tone: '' };
-  if (pack.status === 'sign-in') return { text: 'Free with account', tone: 'text-cyan' };
+  const until = freeUntilLabel(pack);
+  if (pack.status === 'sign-in') {
+    return { text: until ? `Free till ${until}` : 'Free with account', tone: 'text-cyan' };
+  }
   if (pack.status === 'buy' && pack.trial) return { text: '1 free game', tone: 'text-emerald-400' };
   if (pack.status === 'buy') return { text: 'Locked', tone: 'text-text-muted' };
-  if (pack.access === 'paid') return { text: 'Owned', tone: 'text-amber' };
-  return { text: 'Free', tone: 'text-text-secondary' };
+  if (pack.owned) return { text: 'Owned', tone: 'text-amber' };
+  return { text: until ? `Free till ${until}` : 'Free', tone: 'text-text-secondary' };
 }
 
 export default function BoardPicker({ isHost, options, onOptionsChange }: LobbyOptionsProps) {
@@ -117,8 +120,9 @@ export default function BoardPicker({ isHost, options, onOptionsChange }: LobbyO
 
           {selected?.status === 'sign-in' && (
             <p className="mt-3 rounded-lg bg-cyan/10 px-3 py-2 text-sm text-text-primary">
-              {selected.name} is free with an account. Only you need one: your friends join
-              without signing in.{' '}
+              {selected.name} is free with an account
+              {freeUntilLabel(selected) ? ` until ${freeUntilLabel(selected)}` : ''}. Only you need
+              one: your friends join without signing in.{' '}
               <Link
                 href={SIGN_IN_TAB_HREF}
                 target="_blank"

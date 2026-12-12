@@ -13,7 +13,7 @@ import { ownedPack, user } from "@/lib/db/schema";
 import { ownedPackIds } from "@/lib/packs";
 import { stripe } from "@/lib/stripe";
 import { APP_URL } from "@/lib/constants";
-import { BOARD_PACKS, bundlePriceCents, getPack, type BoardPack } from "../../shared/boards/packs";
+import { bundleContents, bundlePriceCents, getPack, isOwnable, type BoardPack } from "../../shared/boards/packs";
 
 /**
  * Stripe tax code for a pack (must be eligible for Managed Payments).
@@ -47,7 +47,7 @@ export function pricePurchase(item: PackPurchaseItem, owned: ReadonlySet<string>
   if (item === "bundle") {
     const amountCents = bundlePriceCents(owned);
     if (amountCents === null) throw new PurchaseError("There's no bundle left to buy.", 409);
-    const packs = BOARD_PACKS.filter((p) => p.access === "paid" && !owned.has(p.id));
+    const packs = bundleContents(owned);
     return { packs, amountCents, name: `Rule Out board packs: ${packs.map((p) => p.name).join(" + ")}` };
   }
 
@@ -119,7 +119,10 @@ export async function fulfillCheckout(sessionId: string): Promise<FulfilledCheck
   const userId = session.metadata?.userId;
   const packIds = (session.metadata?.packIds ?? "")
     .split(",")
-    .filter((id) => getPack(id)?.access === "paid");
+    .filter((id) => {
+      const pack = getPack(id);
+      return pack !== undefined && isOwnable(pack);
+    });
   if (!userId || packIds.length === 0) return null;
 
   const [buyer] = await db.select({ id: user.id }).from(user).where(eq(user.id, userId));
