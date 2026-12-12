@@ -12,7 +12,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { cookies, headers } from "next/headers";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Layers, UserRound } from "lucide-react";
 import { CreateRoomButton } from "@/components/game/CreateRoomButton";
 import { auth } from "@/lib/auth";
@@ -23,7 +23,7 @@ import { fulfillCheckout, type FulfilledCheckout } from "@/lib/packPurchases";
 import { stripeConfigured } from "@/lib/stripe";
 import { getBoard } from "../../../../../shared/boards";
 import { bundlePriceCents, formatPrice, getPack } from "../../../../../shared/boards/packs";
-import { BuyButton } from "./BuyButton";
+import { AutoCheckout, BuyButton } from "./BuyButton";
 import { PurchaseTracker } from "./PurchaseTracker";
 
 const GAME_ID = "rule-out";
@@ -82,6 +82,18 @@ export default async function PacksPage({ params, searchParams }: Props) {
   const buyingOpen = stripeConfigured();
   const signInHref = (hash = "") => `/sign-in?next=${encodeURIComponent(`${PACKS_PATH}${hash}`)}`;
 
+  // ?buy=<pack> means "buy this now" (the unlock button after a free
+  // game): sign in first if needed, then straight on to checkout
+  const query = await searchParams;
+  const buyParam = typeof query.buy === "string" ? query.buy : null;
+  const buyPack = buyParam ? packs.find((p) => p.id === buyParam && p.access === "paid") : undefined;
+  const buySource = typeof query.from === "string" ? query.from.slice(0, 40) : "link";
+  if (buyPack && !buyPack.owned && buyingOpen && !session) {
+    const back = `${PACKS_PATH}?buy=${buyPack.id}&from=${encodeURIComponent(buySource)}#${buyPack.id}`;
+    redirect(`/sign-in?next=${encodeURIComponent(back)}`);
+  }
+  const autoCheckout = buyPack && !buyPack.owned && buyingOpen && session ? buyPack : null;
+
   return (
     <div className="px-4 py-8 md:py-12">
       <div className="mx-auto max-w-md md:max-w-2xl lg:max-w-4xl">
@@ -100,6 +112,10 @@ export default async function PacksPage({ params, searchParams }: Props) {
           Pick a themed board for your next game. Only the host needs the pack: everyone who
           joins plays it with you, no account needed.
         </p>
+
+        {autoCheckout && (
+          <AutoCheckout item={autoCheckout.id} name={autoCheckout.name} source={buySource} />
+        )}
 
         {purchase && typeof checkoutId === "string" && (
           <div className="mt-5 flex items-start gap-3 rounded-xl bg-amber/10 p-4 text-sm">
@@ -218,7 +234,11 @@ export default async function PacksPage({ params, searchParams }: Props) {
                     </Link>
                   ) : !session ? (
                     <Link
-                      href={signInHref(`#${pack.id}`)}
+                      href={
+                        buyingOpen
+                          ? signInHref(`?buy=${pack.id}&from=packs-sign-in#${pack.id}`)
+                          : signInHref(`#${pack.id}`)
+                      }
                       className="inline-flex h-12 items-center rounded-xl border border-amber/40 px-6 text-base font-semibold text-amber transition-colors hover:bg-amber/10"
                     >
                       Sign in to buy
