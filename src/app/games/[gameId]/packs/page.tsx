@@ -87,12 +87,11 @@ export default async function PacksPage({ params, searchParams }: Props) {
 
   const owned = new Set(packs.filter((p) => p.owned).map((p) => p.id));
   const bundlePrice = bundlePriceCents(owned);
-  const bundlePacks = bundleContents(owned);
-  const bundleSeparately = bundlePacks
-    .filter((p) => p.access === "paid")
-    .reduce((sum, p) => sum + (p.priceCents ?? 0), 0);
-  // A seasonal pack that's free right now, which the bundle lets you keep
-  const bundleKeeps = bundlePacks.find((p) => freeUntilLabel(p));
+  // The paid packs the bundle prices, plus a seasonal pack that's free
+  // right now, which the bundle throws in to keep
+  const bundlePaid = bundleContents(owned).filter((p) => p.access === "paid");
+  const bundleSeparately = bundlePaid.reduce((sum, p) => sum + (p.priceCents ?? 0), 0);
+  const bundleKeeps = bundleContents(owned).find((p) => freeUntilLabel(p));
   const buyingOpen = stripeConfigured();
   // The pack an account gets for free, for the sign-in prompt
   const accountPack = packs.find((p) => p.access === "account");
@@ -172,14 +171,21 @@ export default async function PacksPage({ params, searchParams }: Props) {
                   {owned.size > 0 ? "Complete your collection" : "Get every pack"}
                 </h2>
                 <p className="mt-1 text-sm text-text-secondary">
-                  {bundlePacks.map((p) => `${p.emoji} ${p.name}`).join(" + ")} for{" "}
+                  {bundlePaid.map((p) => `${p.emoji} ${p.name}`).join(" + ")} for{" "}
                   <strong className="text-text-primary">{formatPrice(bundlePrice)}</strong>
                   {bundleSeparately > bundlePrice && (
                     <> instead of {formatPrice(bundleSeparately)} separately</>
                   )}
-                  . Yours to keep
-                  {bundleKeeps && <>, including {bundleKeeps.name} after {freeUntilLabel(bundleKeeps)}</>}.
+                  . Yours to keep.
                 </p>
+                {bundleKeeps && (
+                  <p className="mt-2 text-sm text-text-primary">
+                    <span aria-hidden="true">{bundleKeeps.emoji}</span>{" "}
+                    <strong className="text-amber">{bundleKeeps.name} is free with the bundle</strong>: it
+                    stays yours after {freeUntilLabel(bundleKeeps)}, when it becomes{" "}
+                    {formatPrice(bundleKeeps.priceCents ?? 0)}.
+                  </p>
+                )}
               </div>
             </div>
             {!session ? (

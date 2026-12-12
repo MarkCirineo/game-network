@@ -32,11 +32,15 @@ export interface BoardPack {
 // tax at checkout where it applies.
 const PACK_PRICE_CENTS = 299;
 
-/** All paid packs together (only covers packs that exist when bought) */
-export const PACK_BUNDLE_PRICE_CENTS = 499;
-
-/** The bundle never costs less than this, however many packs are owned */
-const MIN_BUNDLE_PRICE_CENTS = 99;
+/**
+ * Bundles are priced by how many packs they add: the first costs the
+ * single-pack price, each extra one $1.50 more, and every pack together
+ * never costs more than $9.99 however many packs there are.
+ *   2 → $4.49, 3 → $5.99, 4 → $7.49, 5 → $8.99, 6+ → $9.99
+ * (A future pick-your-own bundle can reuse bundlePriceForCount.)
+ */
+const BUNDLE_EXTRA_PACK_CENTS = 150;
+const BUNDLE_MAX_CENTS = 999;
 
 /**
  * A pack that's free with an account until `freeUntil`, then paid.
@@ -127,20 +131,23 @@ export function getPack(id: unknown): BoardPack | undefined {
   return typeof id === "string" ? BOARD_PACKS.find((p) => p.id === id) : undefined;
 }
 
+/** What a bundle of this many paid packs costs (see the table above) */
+export function bundlePriceForCount(count: number): number {
+  return Math.min(PACK_PRICE_CENTS + BUNDLE_EXTRA_PACK_CENTS * (count - 1), BUNDLE_MAX_CENTS);
+}
+
 /**
- * What "all packs" costs someone who already owns some of them: the
- * bundle price minus what the owned packs cost on their own, but never
- * more than buying the missing ones separately. Null when nothing is
- * missing, or only one pack is (then it's just that pack).
+ * What "every pack" costs this buyer: priced by how many paid packs
+ * they don't own yet (granted packs count as owned), never more than
+ * buying them separately. Seasonal packs that are free right now come
+ * along at no extra cost. Null when fewer than two are left (then it's
+ * just that pack).
  */
 export function bundlePriceCents(owned: ReadonlySet<string>): number | null {
-  const paid = BOARD_PACKS.filter((p) => p.access === "paid");
-  const missing = paid.filter((p) => !owned.has(p.id));
+  const missing = BOARD_PACKS.filter((p) => p.access === "paid" && !owned.has(p.id));
   if (missing.length < 2) return null;
-  const total = (packs: BoardPack[]) => packs.reduce((sum, p) => sum + (p.priceCents ?? 0), 0);
-  const ownedValue = total(paid.filter((p) => owned.has(p.id)));
-  const separately = total(missing);
-  return Math.min(separately, Math.max(PACK_BUNDLE_PRICE_CENTS - ownedValue, MIN_BUNDLE_PRICE_CENTS));
+  const separately = missing.reduce((sum, p) => sum + (p.priceCents ?? 0), 0);
+  return Math.min(separately, bundlePriceForCount(missing.length));
 }
 
 /** "$2.99" */
