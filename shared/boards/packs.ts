@@ -42,6 +42,13 @@ export const BOARD_PACKS: readonly BoardPack[] = [
     access: "free",
   },
   {
+    id: "christmas",
+    name: "Christmas",
+    emoji: "🎄",
+    tagline: "Elves, snowmen, reindeer and gingerbread.",
+    access: "account",
+  },
+  {
     id: "monster-mash",
     name: "Monster Mash",
     emoji: "🎃",

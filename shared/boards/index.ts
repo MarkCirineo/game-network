@@ -8,6 +8,7 @@ import { classicBoard } from "./classic.js";
 import { monsterMashBoard } from "./monsterMash.js";
 import { dogsBoard } from "./dogs.js";
 import { fantasyBoard } from "./fantasy.js";
+import { christmasBoard } from "./christmas.js";
 
 export type { Board, BoardCard, SuggestedQuestion } from "./types.js";
 
@@ -18,6 +19,7 @@ const boards: Record<string, Board> = {
   [monsterMashBoard.id]: monsterMashBoard,
   [dogsBoard.id]: dogsBoard,
   [fantasyBoard.id]: fantasyBoard,
+  [christmasBoard.id]: christmasBoard,
 };
 
 /** Look up a built-in board, falling back to the default. */
