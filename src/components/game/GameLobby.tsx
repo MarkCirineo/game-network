@@ -34,6 +34,8 @@ interface GameLobbyProps {
   gameOptions?: Record<string, unknown>;
   onOptionsChange?: (options: Record<string, unknown>) => void;
   LobbyOptions?: GameDefinition["LobbyOptions"];
+  /** Both players were just sent here together from a partner site */
+  arrivedTogether?: boolean;
 }
 
 // Framer Motion variants for staggered entrance
@@ -66,10 +68,13 @@ export function GameLobby({
   gameOptions,
   onOptionsChange,
   LobbyOptions,
+  arrivedTogether = false,
 }: GameLobbyProps) {
   const game = gameRegistry.byId(gameId);
   const isHost = myPlayerId != null && myPlayerId === hostId;
   const me = players.find((p) => p.id === myPlayerId);
+  const hostPlayer = players.find((p) => p.id === hostId);
+  const otherPlayer = players.find((p) => p.id !== myPlayerId);
 
   // Host can start when: enough players + all non-host players are ready
   const canStart = useMemo(() => {
@@ -110,6 +115,28 @@ export function GameLobby({
           Waiting for players to join…
         </p>
       </motion.div>
+
+      {/* Welcome for players sent over together from a partner site */}
+      {arrivedTogether && (
+        <motion.div
+          variants={item}
+          className="rounded-xl border border-ember/25 bg-ember/10 px-4 py-3 text-center text-sm text-foreground"
+        >
+          {isHost ? (
+            <>
+              <span className="font-semibold">Rematch time!</span>
+              {otherPlayer
+                ? ` Pick a board below. ${otherPlayer.name} is here.`
+                : " Pick a board below. Your opponent has been invited and will show up here."}
+            </>
+          ) : (
+            <>
+              <span className="font-semibold">You&apos;re in!</span>
+              {` ${hostPlayer?.name ?? "Your opponent"} is picking a board. Hit Ready Up when you're set.`}
+            </>
+          )}
+        </motion.div>
+      )}
 
       {/* Invite panel */}
       <motion.div variants={item}>

@@ -37,6 +37,7 @@ import type {
 } from "@/games/types";
 import type { ComponentType } from "react";
 import { AdSlot } from "@/components/ads/AdSlot";
+import { readHandoff, clearHandoffFromUrl } from "@/lib/handoff";
 
 interface GameShellProps {
   roomCode: string;
@@ -155,13 +156,20 @@ export function GameShell({
   const { data: accountSession, isPending: accountPending } = authClient.useSession();
   const accountName =
     accountSession?.user.displayUsername || accountSession?.user.username || null;
-  const autoJoining = !hasJoined && Boolean(accountName) && !joinError;
-  const joinName = hasJoined ? playerName : autoJoining ? (accountName ?? "") : "";
+  // Players sent over from a partner site join under the name they
+  // already use there (an account username still wins)
+  const [handoff] = useState(readHandoff);
+  useEffect(() => {
+    if (handoff) clearHandoffFromUrl();
+  }, [handoff]);
+  const autoName = accountPending ? null : (accountName ?? handoff?.name ?? null);
+  const autoJoining = !hasJoined && Boolean(autoName) && !joinError;
+  const joinName = hasJoined ? playerName : autoJoining ? (autoName ?? "") : "";
 
   // Remember the auto-join for this tab, so a refresh rejoins the same way
   useEffect(() => {
-    if (autoJoining && myPlayerId && accountName) persistJoin(roomCode, accountName);
-  }, [autoJoining, myPlayerId, accountName, roomCode]);
+    if (autoJoining && myPlayerId && autoName) persistJoin(roomCode, autoName);
+  }, [autoJoining, myPlayerId, autoName, roomCode]);
 
   // WebSocket connection
   const { sendMessage, connectionStatus, sendAction } = useGameSocket({
@@ -273,7 +281,7 @@ export function GameShell({
         <Loader2 className="h-6 w-6 animate-spin text-ember" />
         {autoJoining && (
           <p className="text-sm text-text-secondary">
-            Joining as <span className="font-semibold text-text-primary">{accountName}</span>…
+            Joining as <span className="font-semibold text-text-primary">{autoName}</span>…
           </p>
         )}
       </div>
@@ -411,6 +419,7 @@ export function GameShell({
                   gameOptions={shownOptions}
                   onOptionsChange={setGameOptions}
                   LobbyOptions={LobbyOptions}
+                  arrivedTogether={Boolean(handoff)}
                 />
               </motion.div>
             )}
