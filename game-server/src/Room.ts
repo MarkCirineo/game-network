@@ -769,13 +769,20 @@ export class Room {
 
   /** Reset the room for a new round */
   private startRematch(): void {
-    this.log('Rematch starting — resetting room');
-
     // Reset readiness and rematch votes
     for (const player of this.players.values()) {
       player.isReady = false;
     }
     this.rematchVotes.clear();
+
+    // Some games can't be replayed as-is (a free trial of a paid board):
+    // back to the lobby, where the host picks again
+    if (!this.gameEngine.allowsRematch(this.gameOptions)) {
+      this.returnToLobby();
+      return;
+    }
+
+    this.log('Rematch starting — resetting room');
 
     // Create fresh game state and switch back to playing
     const playerInfos = Array.from(this.players.values()).map((p) => this.toPlayerInfo(p));
@@ -786,6 +793,27 @@ export class Room {
     this.broadcastGameStarted();
     this.broadcastGameState();
 
+    this.markDirty();
+  }
+
+  /** Back to the lobby with everyone still in the room */
+  private returnToLobby(): void {
+    this.log('Rematch not allowed on these options — back to the lobby');
+    this.phase = 'waiting';
+    this.gameState = null;
+    this.gameOptions = {};
+    for (const player of this.players.values()) {
+      player.send({ type: 'room_state', room: this.getRoomState(player.id), yourPlayerId: player.id });
+    }
+    for (const spectator of this.spectators.values()) {
+      spectator.ws.send(
+        JSON.stringify({
+          type: 'room_state',
+          room: this.getRoomState(),
+          yourPlayerId: spectator.id,
+        } satisfies ServerMessage),
+      );
+    }
     this.markDirty();
   }
 

@@ -23,6 +23,7 @@ import { PACKS_PATH, usePackStatuses, type PackWithStatus } from './packs';
 function badge(pack: PackWithStatus | undefined): { text: string; tone: string } {
   if (!pack) return { text: '', tone: '' };
   if (pack.status === 'sign-in') return { text: 'Free with account', tone: 'text-cyan' };
+  if (pack.status === 'buy' && pack.trial) return { text: '1 free game', tone: 'text-emerald-400' };
   if (pack.status === 'buy') return { text: 'Locked', tone: 'text-text-muted' };
   if (pack.access === 'paid') return { text: 'Owned', tone: 'text-amber' };
   return { text: 'Free', tone: 'text-text-secondary' };
@@ -70,7 +71,9 @@ export default function BoardPicker({ isHost, options, onOptionsChange }: LobbyO
             {BOARD_PACKS.map((pack) => {
               const status = statuses?.find((p) => p.id === pack.id);
               const isSelected = pack.id === selectedId;
-              const locked = status ? status.status !== 'unlocked' : pack.access !== 'free';
+              const locked = status
+                ? status.status !== 'unlocked' && !status.trial
+                : pack.access !== 'free';
               const { text, tone } = badge(status);
               return (
                 <button
@@ -128,10 +131,24 @@ export default function BoardPicker({ isHost, options, onOptionsChange }: LobbyO
               </Link>
             </p>
           )}
-          {selected?.status === 'buy' && (
+          {selected?.status === 'buy' && selected.trial && (
+            <p className="mt-3 rounded-lg bg-emerald-500/10 px-3 py-2 text-sm text-text-primary">
+              Your first game on {selected.name} is free, no account needed. Everyone in your room
+              plays it with you. After that, unlock it to keep playing.{' '}
+              <Link
+                href={`${PACKS_PATH}#${selected.id}`}
+                target="_blank"
+                className="font-semibold text-ember hover:text-ember/80"
+              >
+                See the {selected.name} pack
+              </Link>
+            </p>
+          )}
+          {selected?.status === 'buy' && !selected.trial && (
             <p className="mt-3 rounded-lg bg-white/5 px-3 py-2 text-sm text-text-primary">
-              Unlock {selected.name} to play it here. Only the host needs it: everyone in your
-              room plays it with you.{' '}
+              {selected.access === 'paid'
+                ? `You've had your free game on ${selected.name}. Unlock it to keep playing: only the host needs it, and everyone in your room plays it with you.`
+                : `Unlock ${selected.name} to play it here. Only the host needs it: everyone in your room plays it with you.`}{' '}
               <Link
                 href={`${PACKS_PATH}#${selected.id}`}
                 target="_blank"

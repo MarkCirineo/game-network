@@ -13,6 +13,8 @@ export type PackStatus = 'unlocked' | 'sign-in' | 'buy';
 export interface PackWithStatus extends BoardPack {
   status: PackStatus;
   owned: boolean;
+  /** Locked, but this device still has its one free game on it */
+  trial: boolean;
 }
 
 /** Path of the packs page */

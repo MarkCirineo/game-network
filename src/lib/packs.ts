@@ -21,6 +21,8 @@ export interface PackWithStatus extends BoardPack {
   status: PackStatus;
   /** True when the account owns this pack (bought or granted) */
   owned: boolean;
+  /** Locked, but this device still has its one free game on it */
+  trial: boolean;
 }
 
 /** Pack ids the account owns */
@@ -39,12 +41,23 @@ export function packStatus(pack: BoardPack, signedIn: boolean, owned: Set<string
   return "buy";
 }
 
-/** Every pack with its status for this viewer (null = signed out) */
-export async function packsFor(userId: string | null): Promise<PackWithStatus[]> {
+/**
+ * Every pack with its status for this viewer (null = signed out), and,
+ * given the device's used trials, which locked paid packs it can still
+ * play once for free.
+ */
+export async function packsFor(
+  userId: string | null,
+  usedTrials: Set<string> = new Set(),
+): Promise<PackWithStatus[]> {
   const owned = userId ? await ownedPackIds(userId) : new Set<string>();
-  return BOARD_PACKS.map((pack) => ({
-    ...pack,
-    status: packStatus(pack, userId !== null, owned),
-    owned: owned.has(pack.id),
-  }));
+  return BOARD_PACKS.map((pack) => {
+    const status = packStatus(pack, userId !== null, owned);
+    return {
+      ...pack,
+      status,
+      owned: owned.has(pack.id),
+      trial: status === "buy" && pack.access === "paid" && !usedTrials.has(pack.id),
+    };
+  });
 }

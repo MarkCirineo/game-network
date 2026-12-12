@@ -75,6 +75,15 @@ export abstract class GameEngine {
   }
 
   /**
+   * Optional: whether a rematch may reuse these kept options. When not,
+   * a rematch sends the room back to the lobby instead (e.g. after a
+   * one-game free trial of a Rule Out pack).
+   */
+  allowsRematch(_options: Record<string, unknown>): boolean {
+    return true;
+  }
+
+  /**
    * Create the initial game state for a new round.
    * @param players - Array of players participating in this round
    * @param options - Optional game configuration from the lobby

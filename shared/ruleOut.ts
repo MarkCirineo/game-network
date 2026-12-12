@@ -43,6 +43,8 @@ export interface RuleOutState {
     cards: BoardCard[];
     questions: SuggestedQuestion[];
   };
+  /** True for a host's one free game on a paid pack (no rematch on it) */
+  trial?: boolean;
   players: [string, string];
   playerNames: Record<string, string>;
   /**

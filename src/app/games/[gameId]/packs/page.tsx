@@ -11,13 +11,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Layers, UserRound } from "lucide-react";
 import { CreateRoomButton } from "@/components/game/CreateRoomButton";
 import { auth } from "@/lib/auth";
 import { getCatalogGame } from "@/lib/gameCatalog";
 import { packsFor, type PackWithStatus } from "@/lib/packs";
+import { DEVICE_COOKIE, readDeviceId, usedTrialPackIds } from "@/lib/trials";
 import { fulfillCheckout, type FulfilledCheckout } from "@/lib/packPurchases";
 import { stripeConfigured } from "@/lib/stripe";
 import { getBoard } from "../../../../../shared/boards";
@@ -71,7 +72,8 @@ export default async function PacksPage({ params, searchParams }: Props) {
   const userId = session?.user.id ?? null;
   const checkoutId = (await searchParams).checkout;
   const purchase = await checkoutResult(checkoutId, userId);
-  const packs = await packsFor(userId);
+  const deviceId = readDeviceId((await cookies()).get(DEVICE_COOKIE)?.value);
+  const packs = await packsFor(userId, await usedTrialPackIds(deviceId));
 
   const owned = new Set(packs.filter((p) => p.owned).map((p) => p.id));
   const bundlePrice = bundlePriceCents(owned);
@@ -191,7 +193,15 @@ export default async function PacksPage({ params, searchParams }: Props) {
                 <p className="mt-1 text-sm text-text-secondary">{pack.tagline}</p>
                 <p className="mt-1 text-xs text-text-muted">{board.cards.length} cards</p>
 
-                <div className="mt-4 flex flex-1 items-end">
+                <div className="mt-4 flex flex-1 flex-wrap items-end gap-3">
+                  {pack.trial && (
+                    <CreateRoomButton
+                      gameId={GAME_ID}
+                      accentColor={game.accentColor}
+                      label="Play 1 free game"
+                      initialOptions={{ board: pack.id }}
+                    />
+                  )}
                   {pack.status === "unlocked" ? (
                     <CreateRoomButton
                       gameId={GAME_ID}
