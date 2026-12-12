@@ -11,6 +11,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { safeNextPath } from "@/lib/accounts";
 import { describeAuthError } from "@/lib/authErrors";
+import { getPack } from "../../../shared/boards/packs";
 import { SignInFlow } from "./SignInFlow";
 
 export const metadata: Metadata = {
@@ -26,6 +27,13 @@ type Props = {
 
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
+}
+
+/** The paid pack's name when `next` is a "buy this now" link (?buy=<pack>) */
+function packBeingBought(next: string): string | null {
+  const id = new URL(next, "http://local").searchParams.get("buy");
+  const pack = id ? getPack(id) : undefined;
+  return pack?.access === "paid" ? pack.name : null;
 }
 
 export default async function SignInPage({ searchParams }: Props) {
@@ -45,6 +53,7 @@ export default async function SignInPage({ searchParams }: Props) {
           next={next}
           googleEnabled={googleEnabled}
           googleError={params.error ? describeAuthError(first(params.error)) : null}
+          buying={packBeingBought(next)}
         />
       </div>
     </div>

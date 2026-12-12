@@ -29,8 +29,9 @@ function PackNudge({ s, isHost, isSpectator }: { s: RuleOutState; isHost: boolea
           That was your free game on {pack.emoji} <span className="font-semibold">{pack.name}</span>.
         </p>
         <Link
-          href={href}
+          href={`${PACKS_PATH}?buy=${pack.id}&from=trial-end#${pack.id}`}
           target="_blank"
+          prefetch={false}
           data-umami-event="trial-unlock"
           data-umami-event-pack={pack.id}
           className="mt-2 inline-flex items-center justify-center rounded-lg bg-ember px-4 py-2 text-sm font-semibold text-white hover:bg-ember/90"

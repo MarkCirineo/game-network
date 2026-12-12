@@ -83,8 +83,12 @@ export interface ClientEvents {
   'daily-signin-prompt': { action: 'shown' | 'sign-in' | 'not-now'; streak: number };
 
   // ---- Rule Out board packs ----
-  /** Clicked a buy button on the packs page; item is a pack id or "bundle" */
-  'pack-checkout-start': { item: string };
+  /**
+   * Started a checkout; item is a pack id or "bundle". source is
+   * "packs-page" for a buy button there, or where a ?buy= link came
+   * from (e.g. "trial-end", the unlock button after a free game).
+   */
+  'pack-checkout-start': { item: string; source: string };
   /** Came back from a paid checkout; packs is a comma-separated list of pack ids */
   'pack-purchase': { packs: string; count: number };
 }

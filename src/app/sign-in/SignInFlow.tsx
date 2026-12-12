@@ -132,9 +132,12 @@ export function SignInFlow({
   next,
   googleEnabled,
   googleError,
+  buying = null,
 }: {
   next: string;
   googleEnabled: boolean;
+  /** Name of the pack this sign-in is for, when `next` goes on to buy it */
+  buying?: string | null;
   /** Message for a failed Google sign-in (Better Auth's ?error=<code>) */
   googleError: string | null;
 }) {
@@ -380,10 +383,20 @@ export function SignInFlow({
       {step === "start" && (
         <div className="flex flex-col gap-5">
           <div>
-            <h1 className="font-heading text-2xl font-bold">Sign in or create an account</h1>
+            <h1 className="font-heading text-2xl font-bold">
+              {buying ? `Sign in to buy ${buying}` : "Sign in or create an account"}
+            </h1>
             <p className="mt-1 text-sm text-text-secondary">
-              New here? Use your email or Google and we&apos;ll set up your account. It&apos;s
-              optional, and every game works without one.
+              {buying ? (
+                `Packs belong to your account, so ${buying} works on any device you sign in on. ` +
+                "New here? Use your email or Google and we'll set up your account, then take you " +
+                "straight to checkout."
+              ) : (
+                <>
+                  New here? Use your email or Google and we&apos;ll set up your account. It&apos;s
+                  optional, and every game works without one.
+                </>
+              )}
             </p>
           </div>
 
