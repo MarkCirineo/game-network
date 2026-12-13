@@ -8,14 +8,27 @@
 // guests are invited to host it themselves (their first game is free).
 // ============================================================
 
+import { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { trackEvent } from '@/lib/analytics';
 import type { GameResultProps } from '@/games/types';
 import { useGameStore } from '@/lib/stores/gameStore';
 import type { RuleOutState } from './types';
 import { cardById } from './logic';
 import { PACKS_PATH } from './packs';
 import { formatPrice, getPack } from '../../../shared/boards/packs';
+
+/** Counts a finished free game once, as the first step of the trial funnel */
+function TrialEndTracker({ pack }: { pack: string }) {
+  const sent = useRef(false);
+  useEffect(() => {
+    if (sent.current) return;
+    sent.current = true;
+    trackEvent('pack-trial-end', { pack });
+  }, [pack]);
+  return null;
+}
 
 function PackNudge({ s, isHost, isSpectator }: { s: RuleOutState; isHost: boolean; isSpectator: boolean }) {
   const pack = getPack(s.board.id);
@@ -25,6 +38,7 @@ function PackNudge({ s, isHost, isSpectator }: { s: RuleOutState; isHost: boolea
   if (isHost && s.trial) {
     return (
       <div className="w-full rounded-xl border border-ember/30 bg-ember/10 p-3 text-center">
+        <TrialEndTracker pack={pack.id} />
         <p className="text-sm text-foreground">
           That was your free game on {pack.emoji} <span className="font-semibold">{pack.name}</span>.
         </p>

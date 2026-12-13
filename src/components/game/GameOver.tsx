@@ -10,7 +10,8 @@ import { useMemo, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
-import { RotateCcw, ArrowLeft, Trophy } from "lucide-react";
+import { RotateCcw, ArrowLeft, CalendarDays, Trophy } from "lucide-react";
+import { DAILY_GAME_NAME } from "@/lib/daily/config";
 import type { GameStatus, PlayerInfo } from "../../../shared/messages";
 
 interface GameOverProps {
@@ -237,6 +238,16 @@ export function GameOver({
           <ArrowLeft className="h-4 w-4" />
           Back to Games
         </button>
+
+        {/* A reason to come back tomorrow, on its own */}
+        <Link
+          href="/daily"
+          data-umami-event="after-game-daily"
+          className="mt-1 inline-flex items-center justify-center gap-1.5 text-sm text-text-secondary transition-colors hover:text-foreground"
+        >
+          <CalendarDays className="h-4 w-4" />
+          New puzzle every day: play today&apos;s {DAILY_GAME_NAME} →
+        </Link>
       </motion.div>
     </motion.div>
   );

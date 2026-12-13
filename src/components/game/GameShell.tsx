@@ -13,7 +13,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useGameSocket } from "@/lib/ws/client";
-import { useGameStore } from "@/lib/stores/gameStore";
+import { DEFAULT_GAME_OVER_DELAY_MS, useGameStore } from "@/lib/stores/gameStore";
 import { trackEvent } from "@/lib/analytics";
 import { authClient } from "@/lib/auth-client";
 import {
@@ -51,6 +51,8 @@ interface GameShellProps {
   ResultComponent?: ComponentType<GameResultProps>;
   /** Drop the max-w-4xl cap from xl up (the game sizes itself) */
   wideLayout?: boolean;
+  /** Pause before the game-over screen (see GameDefinition.gameOverDelayMs) */
+  gameOverDelayMs?: number;
   optionsSchema?: GameOptionSchema[];
   LobbyOptions?: GameDefinition["LobbyOptions"];
   prepareStart?: GameDefinition["prepareStart"];
@@ -96,11 +98,17 @@ export function GameShell({
   GameComponent,
   ResultComponent,
   wideLayout,
+  gameOverDelayMs = DEFAULT_GAME_OVER_DELAY_MS,
   optionsSchema,
   LobbyOptions,
   prepareStart,
 }: GameShellProps) {
   const router = useRouter();
+
+  // The store applies this when the server says the game is over
+  useEffect(() => {
+    useGameStore.setState({ gameOverDelayMs });
+  }, [gameOverDelayMs]);
 
   // Initialize from persisted join state (survives HMR / accidental remounts)
   const [playerName, setPlayerName] = useState(() => {
@@ -135,6 +143,13 @@ export function GameShell({
 
   // Zustand state
   const phase = useGameStore((s) => s.phase);
+
+  // A game starts at the top of the page, not wherever the (taller)
+  // lobby was scrolled to
+  useEffect(() => {
+    if (phase === "playing") window.scrollTo({ top: 0 });
+  }, [phase]);
+
   const players = useGameStore((s) => s.players);
   const spectators = useGameStore((s) => s.spectators);
   const hostId = useGameStore((s) => s.hostId);
@@ -392,8 +407,13 @@ export function GameShell({
       <div
         className={`mx-auto flex w-full max-w-4xl flex-1 px-4 py-4 ${wideLayout ? "xl:max-w-none" : ""}`}
       >
-        {/* Game area — always centered */}
-        <div className="mx-auto flex w-full flex-col items-center lg:mt-[12vh] xl:mt-[15vh]">
+        {/* Game area — always centered. A wide game being played uses the
+            full height instead (it sizes its board to fit the window). */}
+        <div
+          className={`mx-auto flex w-full flex-col items-center ${
+            wideLayout && phase === "playing" ? "" : "lg:mt-[12vh] xl:mt-[15vh]"
+          }`}
+        >
           <AnimatePresence mode="wait">
             {phase === "waiting" && (
               <motion.div

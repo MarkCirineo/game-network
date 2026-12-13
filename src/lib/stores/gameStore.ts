@@ -49,6 +49,9 @@ interface GameStore {
   // Join errors (terminal — should not trigger reconnect)
   joinError: string | null;
 
+  /** Pause before showing the game-over screen (set per game by GameShell; kept on reset) */
+  gameOverDelayMs: number;
+
   // Actions
   setRoomState: (room: RoomState) => void;
   setGameState: (state: unknown) => void;
@@ -88,8 +91,11 @@ const initialState = {
   joinError: null as string | null,
 };
 
+export const DEFAULT_GAME_OVER_DELAY_MS = 2500;
+
 export const useGameStore = create<GameStore>((set, get) => ({
   ...initialState,
+  gameOverDelayMs: DEFAULT_GAME_OVER_DELAY_MS,
 
   setConnectionStatus: (status) => set({ connectionStatus: status }),
 
@@ -190,9 +196,15 @@ export const useGameStore = create<GameStore>((set, get) => ({
       case "game_over": {
         // Delay game_over processing so the final state / reveal animation can play.
         // Games like RPS send game_over simultaneously with the winning round reveal.
+        // Games whose game-over screen says what happened set the delay to 0.
+        const delay = get().gameOverDelayMs;
+        if (delay <= 0) {
+          store.setGameResult(msg.result);
+          break;
+        }
         const timer = setTimeout(() => {
           store.setGameResult(msg.result);
-        }, 2500);
+        }, delay);
         // Store the timer so it can be cleared on reset
         set({ _gameOverTimer: timer } as Partial<GameStore>);
         break;
