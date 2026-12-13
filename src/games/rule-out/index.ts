@@ -31,6 +31,8 @@ const ruleOut: GameDefinition<RuleOutState, RuleOutAction> = {
   component: RuleOutGame,
   ResultComponent: RuleOutResult,
   wideLayout: true,
+  // The game-over screen says who guessed what, so go straight to it
+  gameOverDelayMs: 0,
   accentColor: catalog.accentColor,
   rules: catalog.rules,
   optionsSchema: [

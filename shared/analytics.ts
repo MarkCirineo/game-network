@@ -89,6 +89,8 @@ export interface ClientEvents {
    * from (e.g. "trial-end", the unlock button after a free game).
    */
   'pack-checkout-start': { item: string; source: string };
+  /** A host's free game on a paid pack ended (the unlock prompt was shown) */
+  'pack-trial-end': { pack: string };
   /** Came back from a paid checkout; packs is a comma-separated list of pack ids */
   'pack-purchase': { packs: string; count: number };
 }
@@ -101,6 +103,9 @@ export interface ClientEvents {
  *   coming-soon-play  { game, feature }   game link on /coming-soon
  *   guide-play        { game, placement } "Play" link on a how-to-play guide
  *   guide-tool        { game, tool }      related-tool link on a guide
+ *   trial-unlock      { pack }            Unlock button after a free game (Rule Out)
+ *   guest-host-pack   { pack }            "Host it yourself" after a paid-pack game
+ *   after-game-daily  {}                  Daily Rank link on the game-over screen
  */
 
 // ------------------------------------------------------------

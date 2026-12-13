@@ -51,6 +51,12 @@ export interface GameDefinition<TState = any, TAction = any> {
   ResultComponent?: ComponentType<GameResultProps<TState>>;
   /** Let the game area grow past the default width on large screens */
   wideLayout?: boolean;
+  /**
+   * How long the final game state stays up before the game-over screen,
+   * in ms (default 2500, so e.g. a last Rock Paper Scissors round can
+   * be seen). 0 when the game-over screen itself shows what happened.
+   */
+  gameOverDelayMs?: number;
   /** Optional lobby section for options the schema can't express (e.g. a board picker) */
   LobbyOptions?: ComponentType<LobbyOptionsProps>;
   /**

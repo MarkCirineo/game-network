@@ -58,7 +58,7 @@ function FaceCard({
           src={card.image}
           alt=""
           fill
-          sizes="(min-width: 1280px) 160px, (min-width: 640px) 16vw, 25vw"
+          sizes="(min-width: 1280px) 224px, (min-width: 640px) 16vw, 25vw"
           className={cn(
             'object-cover transition-all duration-200',
             ruledOut && 'opacity-25 grayscale',
@@ -211,6 +211,26 @@ export default function RuleOutGame({
     status = 'Watching the game';
   } else if (inGuessMode) {
     status = 'Tap the face you think is their card';
+  } else if (s.mode === 'free' && suggestions.length > 0) {
+    // Ideas to ask out loud, picked to split the faces still standing
+    status = (
+      <span className="flex min-w-0 items-center gap-2">
+        <span className="shrink-0 text-text-secondary">
+          <span className="sm:hidden">Ask:</span>
+          <span className="hidden sm:inline">Ask out loud, like</span>
+        </span>
+        <span className="flex min-w-0 gap-1.5 overflow-x-auto [scrollbar-width:none]">
+          {suggestions.map((q) => (
+            <span
+              key={q.tag}
+              className="shrink-0 whitespace-nowrap rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-text-primary"
+            >
+              {q.text}
+            </span>
+          ))}
+        </span>
+      </span>
+    );
   } else if (s.mode === 'free') {
     status = 'Ask yes-or-no questions out loud, then tap faces to rule them out';
   } else if (iMustAnswer) {
@@ -225,23 +245,27 @@ export default function RuleOutGame({
 
   return (
     // On desktop, stay clear of the fixed player rail on the left
-    // (GameShell: left-6 w-56 at lg, left-8 w-64 at xl). From xl up the
-    // board grows with the window, capped so 3 rows fit the height.
-    <div className="mx-auto flex w-full flex-col gap-3 pb-4 lg:max-w-[min(48rem,calc(100vw_-_33rem))] xl:max-w-[min(84rem,calc(100vw_-_38rem),calc(200vh_-_28rem))]">
-      {/* ── Sticky status bar ── */}
+    // (GameShell: left-6 w-56 at lg, left-8 w-64 at xl). The board is
+    // 6 across and 4 down; its width is also capped so all 4 rows fit
+    // the window under the header and status bar (150vh - 33rem: each
+    // row is a sixth of the width plus its name label and gap).
+    <div className="mx-auto flex w-full flex-col gap-3 pb-4 lg:max-w-[min(48rem,calc(100vw_-_33rem),calc(150vh_-_33rem))] xl:max-w-[min(84rem,calc(100vw_-_38rem),calc(150vh_-_33rem))]">
+      {/* ── Sticky status bar: one row from sm up ── */}
       <div className="sticky top-14 z-20 -mx-4 border-b border-white/5 bg-midnight/90 px-4 py-3 backdrop-blur-lg sm:mx-0 sm:rounded-2xl sm:border sm:border-white/10">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           {/* Your card */}
-          {myCard ? (
-            <MyCard card={myCard} />
-          ) : (
-            <p className="text-sm font-semibold">
-              {s.playerNames[s.players[0]]} vs {s.playerNames[s.players[1]]}
-            </p>
-          )}
+          <div className="order-1">
+            {myCard ? (
+              <MyCard card={myCard} />
+            ) : (
+              <p className="text-sm font-semibold">
+                {s.playerNames[s.players[0]]} vs {s.playerNames[s.players[1]]}
+              </p>
+            )}
+          </div>
 
           {/* Cards left */}
-          <div className="ml-auto text-right text-xs leading-snug text-text-secondary">
+          <div className="order-2 ml-auto text-right text-xs leading-snug text-text-secondary sm:order-3 sm:ml-0">
             {s.players.map((pid) => (
               <p key={pid}>
                 {pid === myPlayerId ? 'You' : (s.playerNames[pid] ?? 'Player')}:{' '}
@@ -252,17 +276,21 @@ export default function RuleOutGame({
               </p>
             ))}
           </div>
-        </div>
 
-        <div className="mt-2 flex items-center gap-2">
-          <p className="min-w-0 flex-1 text-sm font-medium" aria-live="polite">
+          {/* Phones: status and buttons get their own row */}
+          <div className="order-3 h-0 basis-full sm:hidden" aria-hidden />
+
+          <p
+            className="order-4 min-w-0 flex-1 text-sm font-medium sm:order-2 sm:text-base"
+            aria-live="polite"
+          >
             {status}
           </p>
           {guessAllowed && !finished && !inGuessMode && (
             <button
               type="button"
               onClick={() => setGuessing(true)}
-              className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-amber/40 px-3 text-sm font-semibold text-amber transition-colors hover:bg-amber/10"
+              className="order-5 inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-amber/40 px-3 text-sm font-semibold text-amber transition-colors hover:bg-amber/10"
             >
               <Target className="h-4 w-4" />
               Final guess
@@ -272,7 +300,7 @@ export default function RuleOutGame({
             <button
               type="button"
               onClick={cancelGuess}
-              className="h-9 shrink-0 cursor-pointer rounded-lg bg-white/5 px-3 text-sm font-medium text-text-secondary hover:bg-white/10"
+              className="order-5 h-9 shrink-0 cursor-pointer rounded-lg bg-white/5 px-3 text-sm font-medium text-text-secondary hover:bg-white/10"
             >
               Cancel
             </button>
@@ -398,7 +426,7 @@ export default function RuleOutGame({
       </div>
 
       {/* ── Board ── */}
-      <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 xl:grid-cols-8">
+      <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
         {s.board.cards.map((card) => (
           <FaceCard
             key={card.id}

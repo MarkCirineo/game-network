@@ -111,6 +111,7 @@ export default function RoomPage({ params }: Props) {
       GameComponent={game.component}
       ResultComponent={game.ResultComponent}
       wideLayout={game.wideLayout}
+      gameOverDelayMs={game.gameOverDelayMs}
       optionsSchema={game.optionsSchema}
       LobbyOptions={game.LobbyOptions}
       prepareStart={game.prepareStart}
