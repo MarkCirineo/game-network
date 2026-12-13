@@ -6,6 +6,8 @@
 //   paid     — hosts who bought the pack
 // A seasonal pack is free with an account until its freeUntil time,
 // then paid for everyone (no grants: the date is shown from the start).
+// A pack with availableFrom stays hidden until then: it isn't listed,
+// can't be hosted and can't be bought, so it can ship ahead of time.
 // Only the host needs access: everyone who joins the room plays
 // on the host's board, with or without an account.
 // A pack's id is its board id.
@@ -26,6 +28,8 @@ export interface BoardPack {
   priceCents?: number;
   /** Seasonal packs: free with an account until this ISO time, then paid */
   freeUntil?: string;
+  /** Hidden everywhere until this ISO time (lets a pack ship early) */
+  availableFrom?: string;
 }
 
 // Prices aren't final: change them here before launch. Stripe adds
@@ -68,7 +72,7 @@ export function freeUntilLabel(pack: BoardPack): string | null {
   });
 }
 
-export const BOARD_PACKS: readonly BoardPack[] = [
+const ALL_PACKS: readonly BoardPack[] = [
   {
     id: "classic",
     name: "Classic",
@@ -84,6 +88,17 @@ export const BOARD_PACKS: readonly BoardPack[] = [
     tagline: "Elves, snowmen, reindeer and gingerbread.",
     priceCents: PACK_PRICE_CENTS,
     freeUntil: "2027-01-07T05:00:00Z",
+  }),
+  // Appears when Christmas turns paid (Jan 7, 2027, US Eastern); free
+  // with an account through Feb 28, then paid
+  seasonalPack({
+    id: "winter-friends",
+    name: "Winter Friends",
+    emoji: "❄️",
+    tagline: "Penguins, polar bears, moose and friends bundled up for the snow.",
+    priceCents: PACK_PRICE_CENTS,
+    availableFrom: "2027-01-07T05:00:00Z",
+    freeUntil: "2027-03-01T05:00:00Z",
   }),
   // Was free with an account until Dec 2026; accounts from then keep it
   // (drizzle/0005_grant_monster_mash.sql)
@@ -121,6 +136,19 @@ export const BOARD_PACKS: readonly BoardPack[] = [
   },
 ];
 
+/** Whether a pack is out yet (see availableFrom) */
+function isReleased(pack: BoardPack): boolean {
+  return !pack.availableFrom || Date.now() >= Date.parse(pack.availableFrom);
+}
+
+/**
+ * Every pack that's out right now, in display order. Worked out on
+ * each call, so a pack appears at its availableFrom time with no deploy.
+ */
+export function boardPacks(): BoardPack[] {
+  return ALL_PACKS.filter(isReleased);
+}
+
 /**
  * Packs an account can own: paid packs, and seasonal packs (a bundle
  * bought while one is free includes it, so it stays after its free
@@ -132,11 +160,13 @@ export function isOwnable(pack: BoardPack): boolean {
 
 /** What a bundle checkout gives this buyer: every ownable pack they don't have */
 export function bundleContents(owned: ReadonlySet<string>): BoardPack[] {
-  return BOARD_PACKS.filter((p) => isOwnable(p) && !owned.has(p.id));
+  return boardPacks().filter((p) => isOwnable(p) && !owned.has(p.id));
 }
 
 export function getPack(id: unknown): BoardPack | undefined {
-  return typeof id === "string" ? BOARD_PACKS.find((p) => p.id === id) : undefined;
+  if (typeof id !== "string") return undefined;
+  const pack = ALL_PACKS.find((p) => p.id === id);
+  return pack && isReleased(pack) ? pack : undefined;
 }
 
 /** What a bundle of this many paid packs costs (see the table above) */
@@ -152,7 +182,7 @@ export function bundlePriceForCount(count: number): number {
  * just that pack).
  */
 export function bundlePriceCents(owned: ReadonlySet<string>): number | null {
-  const missing = BOARD_PACKS.filter((p) => p.access === "paid" && !owned.has(p.id));
+  const missing = boardPacks().filter((p) => p.access === "paid" && !owned.has(p.id));
   if (missing.length < 2) return null;
   const separately = missing.reduce((sum, p) => sum + (p.priceCents ?? 0), 0);
   return Math.min(separately, bundlePriceForCount(missing.length));

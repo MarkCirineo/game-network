@@ -1,0 +1,31 @@
+{
+  "id": "winter-friends",
+  "name": "Winter Friends",
+  "packLine": "This set is cozy winter characters out in the snow: penguins, polar bears, seals, moose, white snow hares and people bundled up for the cold. No Christmas items at all (no Santa hats, presents, bells, candy canes, ornaments or trees). Friendly, kid-friendly, original designs that don't resemble any existing movie, TV, game, book or brand characters. Head and shoulders, with the shoulders going off the bottom edge of the image. A few soft snowflakes may drift in the background. Only include the accessories listed: if a hat, hood, scarf, earmuffs, goggles, mittens or held item isn't mentioned, the character doesn't have one. Ski goggles are always pushed up on the forehead, never covering the eyes.",
+  "cards": [
+    { "id": "pip", "name": "Pip", "prompt": "Pip: a small round penguin wearing a blue knitted beanie with a white pom-pom and a red scarf, holding nothing. Light peach background." },
+    { "id": "dash", "name": "Dash", "prompt": "Dash: a sporty penguin with orange ski goggles pushed up on its forehead and a green scarf, holding nothing. No hat. Light blue background." },
+    { "id": "puddle", "name": "Puddle", "prompt": "Puddle: a chubby penguin wearing pink earmuffs and red mittens on its flippers, holding up a snowball. No hat, no scarf. Light mint background." },
+    { "id": "sleet", "name": "Sleet", "prompt": "Sleet: a tall emperor penguin with a soft yellow neck patch, holding a steaming mug of hot cocoa in bare flippers. No hat, no scarf, no mittens. Light purple background." },
+    { "id": "glacier", "name": "Glacier", "prompt": "Glacier: a big white polar bear wearing a purple knitted beanie and blue ski goggles pushed up on the hat, holding nothing. No scarf. Light yellow background." },
+    { "id": "polo", "name": "Polo", "prompt": "Polo: a cuddly white polar bear wearing a yellow scarf and green mittens, holding a steaming mug of hot cocoa. No hat. Light pink background." },
+    { "id": "tundra", "name": "Tundra", "prompt": "Tundra: a white polar bear wearing a puffy red winter coat with the hood up around its face, and an orange scarf. Holding nothing. Light teal background." },
+    { "id": "icicle", "name": "Icicle", "prompt": "Icicle: a young white polar bear cub wearing big fluffy blue earmuffs, a sleepy smile, holding nothing. No hat, no scarf. Light orange background." },
+    { "id": "splash", "name": "Splash", "prompt": "Splash: a gray spotted harbor seal with big dark eyes and whiskers, wearing a red knitted beanie, holding a snowball in its flippers. No scarf. Light green background." },
+    { "id": "bubbles", "name": "Bubbles", "prompt": "Bubbles: a light gray seal with big dark eyes and whiskers, wearing a purple scarf and white earmuffs, holding nothing. No hat. Light blue background." },
+    { "id": "nori", "name": "Nori", "prompt": "Nori: a dark gray seal with big dark eyes and whiskers, with green ski goggles pushed up on its forehead, holding nothing. No hat, no scarf. Light peach background." },
+    { "id": "marbles", "name": "Marbles", "prompt": "Marbles: a white baby seal pup with big dark eyes and whiskers, wearing a yellow knitted beanie with a pom-pom and a blue scarf, holding nothing. Light purple background." },
+    { "id": "moss", "name": "Moss", "prompt": "Moss: a friendly brown moose with big flat antlers and a long nose, wearing a long red and white striped scarf, holding nothing. No hat. Light mint background." },
+    { "id": "chester", "name": "Chester", "prompt": "Chester: a dark brown moose with big flat antlers and a long nose, with yellow ski goggles pushed up on its forehead between the antlers, and a green scarf. Holding nothing. Light pink background." },
+    { "id": "birch", "name": "Birch", "prompt": "Birch: a light brown moose with small antlers and a long nose, wearing blue mittens and holding a steaming mug of hot cocoa. No hat, no scarf. Light yellow background." },
+    { "id": "timber", "name": "Timber", "prompt": "Timber: a brown moose with big flat antlers and a long nose, wearing orange earmuffs and red mittens, holding up a snowball. No hat, no scarf. Light teal background." },
+    { "id": "flake", "name": "Flake", "prompt": "Flake: a fluffy white snow hare with long upright ears, wearing a light blue scarf and purple mittens, holding a steaming mug of hot cocoa. No hat. Light orange background." },
+    { "id": "thistle", "name": "Thistle", "prompt": "Thistle: a white snow hare with long upright ears, with pink ski goggles pushed up on its forehead, holding nothing. No hat, no scarf. Light green background." },
+    { "id": "snowy", "name": "Snowy", "prompt": "Snowy: a small white snow hare wearing a puffy yellow winter coat with the hood up, its long ears poking out through the hood. Holding nothing, no scarf. Light blue background." },
+    { "id": "dew", "name": "Dew", "prompt": "Dew: a white snow hare with long ears poking through a green knitted hat, holding a snowball in its paws. No scarf, no mittens. Light peach background." },
+    { "id": "ivy", "name": "Ivy", "prompt": "Ivy: a girl with brown skin and curly black hair, wearing a puffy purple winter coat with a fur-trimmed hood up, and pink mittens, holding a steaming mug of hot cocoa. No scarf. Light mint background." },
+    { "id": "leo", "name": "Leo", "prompt": "Leo: a boy with light skin and freckles, wearing a red knitted beanie, blue ski goggles pushed up on the beanie, and a yellow scarf. Holding nothing. Light purple background." },
+    { "id": "rosa", "name": "Rosa", "prompt": "Rosa: a woman with long dark brown hair and rosy cheeks, wearing white fluffy earmuffs and a teal scarf, holding nothing. No hat. Light pink background." },
+    { "id": "arlo", "name": "Arlo", "prompt": "Arlo: a man with dark skin and a short black beard, wearing a puffy green winter coat with the hood up and an orange scarf. Holding nothing. Light yellow background." }
+  ]
+}
