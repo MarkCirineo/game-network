@@ -419,7 +419,7 @@ export function GameShell({
                   gameOptions={shownOptions}
                   onOptionsChange={setGameOptions}
                   LobbyOptions={LobbyOptions}
-                  arrivedTogether={Boolean(handoff)}
+                  arrivedTogether={handoff?.together === true}
                 />
               </motion.div>
             )}
