@@ -1,0 +1,31 @@
+{
+  "id": "cats",
+  "name": "Cats",
+  "packLine": "This set is cartoon cats, drawn like the references: friendly, expressive, head and shoulders, with the chest and shoulders going all the way off the bottom edge of the image (no floating cutout). Mouth closed in a small smile, no tongue. Original designs that don't resemble any famous cartoon, movie, game or brand cat (no lasagna-loving chubby orange cat, no tall striped top hat, no white cat with a bow and no mouth, no cat in boots with a feathered hat). Only include the accessories listed: if a collar, bell, hat, glasses, bow or toy isn't mentioned, the cat doesn't have one. Eye color must be clearly visible.",
+  "cards": [
+    { "id": "marmalade", "name": "Marmalade", "prompt": "Marmalade: an orange tabby cat with bold darker orange stripes, short fur, green eyes, wearing a red collar with one small gold bell. Light blue background." },
+    { "id": "pumpkin", "name": "Pumpkin", "prompt": "Pumpkin: a long-haired fluffy orange tabby cat with darker orange stripes, yellow eyes, holding a ball of blue yarn in its paws. No collar. Light mint background." },
+    { "id": "tango", "name": "Tango", "prompt": "Tango: a slim orange tabby cat with darker orange stripes, short fur, green eyes, wearing round black glasses. No collar. Light purple background." },
+    { "id": "nacho", "name": "Nacho", "prompt": "Nacho: a slim solid orange cat with no stripes, short fur, yellow eyes, wearing a small green knitted beanie between its ears. No collar. Light blue background." },
+    { "id": "smokey", "name": "Smokey", "prompt": "Smokey: a gray tabby cat with darker gray stripes, short fur, green eyes, wearing a plain blue collar with no bell. Light yellow background." },
+    { "id": "misty", "name": "Misty", "prompt": "Misty: a long-haired fluffy solid gray cat with no stripes, blue eyes, wearing a pink ribbon bow on top of its head. No collar. Light mint background." },
+    { "id": "pebble", "name": "Pebble", "prompt": "Pebble: a gray tabby cat with darker gray stripes, short fur, yellow eyes, holding a small gray toy mouse in its paws. No collar. Light peach background." },
+    { "id": "earl", "name": "Earl", "prompt": "Earl: a long-haired fluffy gray tabby cat with darker gray stripes, green eyes, wearing round gold-rimmed glasses, a dignified smile. No collar. Light pink background." },
+    { "id": "shadow", "name": "Shadow", "prompt": "Shadow: an all-black cat with short fur, yellow eyes, wearing a red collar with one small gold bell. Light green background." },
+    { "id": "midnight", "name": "Midnight", "prompt": "Midnight: an all-black cat with short fur, green eyes, wearing a red ribbon bow on top of its head. No collar. Light yellow background." },
+    { "id": "licorice", "name": "Licorice", "prompt": "Licorice: an all-black cat with short fur, yellow eyes, wearing a small brown flat cap. No collar. Light teal background." },
+    { "id": "onyx", "name": "Onyx", "prompt": "Onyx: a long-haired fluffy all-black cat, blue eyes, holding a feather toy on a stick in its paws. No collar. Light orange background." },
+    { "id": "snowball", "name": "Snowball", "prompt": "Snowball: a long-haired fluffy all-white cat, blue eyes, wearing a red knitted beanie with a pom-pom. No collar, no bow. Light purple background." },
+    { "id": "pearl", "name": "Pearl", "prompt": "Pearl: an all-white cat with short fur, blue eyes, wearing a purple collar with one small silver bell. Light green background." },
+    { "id": "marshmallow", "name": "Marshmallow", "prompt": "Marshmallow: a long-haired fluffy all-white cat, yellow eyes, holding a ball of pink yarn in its paws. No collar. Light blue background." },
+    { "id": "cotton", "name": "Cotton", "prompt": "Cotton: an all-white cat with short fur, green eyes, wearing square black glasses. No collar. Light peach background." },
+    { "id": "domino", "name": "Domino", "prompt": "Domino: a tuxedo cat, black with a white chest, white muzzle and white whiskers area, short fur, green eyes, wearing a small red bow tie at the neck. No collar. Light yellow background." },
+    { "id": "socks", "name": "Socks", "prompt": "Socks: a long-haired fluffy tuxedo cat, black with a white chest and white muzzle, yellow eyes, holding a small gray toy mouse in its white paws. No collar. Light pink background." },
+    { "id": "jazz", "name": "Jazz", "prompt": "Jazz: a tuxedo cat, black with a white chest and white muzzle, short fur, green eyes, wearing a small blue beret tilted on its head. No collar. Light mint background." },
+    { "id": "tux", "name": "Tux", "prompt": "Tux: a tuxedo cat, black with a white chest and white muzzle, short fur, blue eyes, wearing a green collar with one small gold bell. Light orange background." },
+    { "id": "patches", "name": "Patches", "prompt": "Patches: a calico cat with big patches of orange, black and white, short fur, green eyes, wearing a plain yellow collar with no bell. Light purple background." },
+    { "id": "clementine", "name": "Clementine", "prompt": "Clementine: a long-haired fluffy calico cat with patches of orange, black and white, yellow eyes, wearing a light blue ribbon bow on top of its head. No collar. Light green background." },
+    { "id": "muffin", "name": "Muffin", "prompt": "Muffin: a calico cat with patches of orange, black and white, short fur, blue eyes, holding a ball of green yarn in its paws. No collar. Light teal background." },
+    { "id": "tilly", "name": "Tilly", "prompt": "Tilly: a long-haired fluffy calico cat with patches of orange, black and white, green eyes, wearing round red glasses. No collar. Light yellow background." }
+  ]
+}

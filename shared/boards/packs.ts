@@ -104,6 +104,14 @@ export const BOARD_PACKS: readonly BoardPack[] = [
     priceCents: PACK_PRICE_CENTS,
   },
   {
+    id: "cats",
+    name: "Cats",
+    emoji: "🐱",
+    tagline: "Tabbies, tuxedos and calicos. Spot the right cat.",
+    access: "paid",
+    priceCents: PACK_PRICE_CENTS,
+  },
+  {
     id: "fantasy",
     name: "Fantasy",
     emoji: "🧙",

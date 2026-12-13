@@ -97,7 +97,7 @@ export default async function GameDetailPage({ params }: Props) {
               <div>
                 <p className="text-sm font-semibold">Board packs</p>
                 <p className="text-xs text-text-muted">
-                  Monsters, dogs, fantasy and more. Only the host needs one.
+                  Monsters, dogs, cats, fantasy and more. Only the host needs one.
                 </p>
               </div>
             </div>
