@@ -1,0 +1,31 @@
+{
+  "id": "christmas",
+  "name": "Christmas",
+  "packLine": "This set is cozy Christmas characters: elves, snowmen, reindeer, gingerbread cookies, holiday townsfolk and winter animals. Friendly, kid-friendly, original designs that don't resemble any existing movie, TV, book or brand characters (no glowing red reindeer nose, no corncob pipe, no green furry grump). Only include the accessories listed: if a hat, scarf, glasses, earmuffs, bell or held item isn't mentioned, the character doesn't have one.",
+  "cards": [
+    { "id": "tinsel", "name": "Tinsel", "prompt": "Tinsel: a cheerful elf girl with pointed ears and short brown hair, wearing a green pointed elf hat with a small gold jingle bell on its tip, holding a wrapped present with a ribbon. No scarf, no glasses. Light blue background." },
+    { "id": "jingle", "name": "Jingle", "prompt": "Jingle: a young elf boy with pointed ears and red hair, wearing a red pointed elf hat and round glasses, a big grin. Hands not visible, holding nothing. No scarf. Light mint background." },
+    { "id": "sprout", "name": "Sprout", "prompt": "Sprout: an elf girl with pointed ears and black hair in a bun with a sprig of holly, no hat, wearing a green and white striped scarf, holding a red and white candy cane. Light yellow background." },
+    { "id": "twinkle", "name": "Twinkle", "prompt": "Twinkle: an elf boy with pointed ears and blonde curly hair, no hat, wearing fluffy white earmuffs and a collar with one gold jingle bell, holding nothing, a shy smile. Light pink background." },
+    { "id": "flurry", "name": "Flurry", "prompt": "Flurry: a round snowman with coal eyes and a carrot nose, wearing a red knitted beanie and a blue scarf, holding nothing. Light peach background." },
+    { "id": "chilly", "name": "Chilly", "prompt": "Chilly: a round snowman with coal eyes and a carrot nose, no hat, wearing purple earmuffs and a yellow scarf, holding nothing. Light green background." },
+    { "id": "bliz", "name": "Bliz", "prompt": "Bliz: a round snowman with coal eyes and a carrot nose, wearing round black glasses, holding a mug of hot cocoa with marshmallows in twig arms. No hat, no scarf. Light purple background." },
+    { "id": "snowdrop", "name": "Snowdrop", "prompt": "Snowdrop: a snow girl made of snow with coal eyes, rosy cheeks and a carrot nose, wearing a pink knitted hat with a pom-pom and a necklace with one silver jingle bell. No scarf, holding nothing. Light teal background." },
+    { "id": "juniper", "name": "Juniper", "prompt": "Juniper: a friendly brown reindeer with antlers and a dark brown nose, wearing a red and green striped scarf. No hat, no bell, holding nothing. Light yellow background." },
+    { "id": "pinecone", "name": "Pinecone", "prompt": "Pinecone: a friendly light-brown reindeer with antlers and a dark brown nose, wearing round glasses and fluffy white earmuffs. No hat, no scarf. Light blue background." },
+    { "id": "clover", "name": "Clover", "prompt": "Clover: a friendly reindeer with tan fur, antlers and a dark brown nose, wearing a small red Santa hat hanging off one antler. No scarf, no bell. Light mint background." },
+    { "id": "acorn", "name": "Acorn", "prompt": "Acorn: a friendly dark-brown reindeer with antlers and a black nose, wearing a leather collar with one big gold jingle bell. No hat, no scarf. Light orange background." },
+    { "id": "snap", "name": "Snap", "prompt": "Snap: a gingerbread cookie person with white icing trim and three gumdrop buttons, holding a candy cane, a big smile. No hat, no scarf, no glasses. Light green background." },
+    { "id": "crumb", "name": "Crumb", "prompt": "Crumb: a gingerbread cookie person with white icing trim, wearing a small red Santa hat and round glasses, a cheeky grin, holding nothing. Light pink background." },
+    { "id": "nutmeg", "name": "Nutmeg", "prompt": "Nutmeg: a gingerbread cookie girl with white icing trim and icing hair bow, wearing a mint-green scarf and pink earmuffs, holding nothing. Light purple background." },
+    { "id": "sugar", "name": "Sugar", "prompt": "Sugar: a gingerbread cookie person with white icing trim, a gold jingle bell on a ribbon around the neck, holding a small wrapped present. No hat, no scarf. Light blue background." },
+    { "id": "nick", "name": "Nick", "prompt": "Nick: a jolly Santa Claus with rosy cheeks and a big fluffy white beard, wearing a red Santa hat and red suit, a brown sack of presents over one shoulder. No glasses. Light yellow background." },
+    { "id": "holly", "name": "Holly", "prompt": "Holly: a kind grandmother with white hair in a bun, wearing round glasses and a red dress with a white collar, holding a plate of cookies. No hat. Light teal background." },
+    { "id": "carol", "name": "Carol", "prompt": "Carol: a young caroler woman with long dark brown hair, wearing white earmuffs and a red scarf, holding an open songbook, singing happily. No hat, no glasses. Light peach background." },
+    { "id": "noel", "name": "Noel", "prompt": "Noel: a friendly man with dark skin and a short black beard, wearing a green knitted beanie and a matching scarf, holding a steaming mug. No glasses. Light pink background." },
+    { "id": "waddles", "name": "Waddles", "prompt": "Waddles: a cute round penguin wearing a blue knitted beanie with a pom-pom and a red scarf, holding nothing. Light orange background." },
+    { "id": "frost", "name": "Frost", "prompt": "Frost: a cuddly white polar bear wearing big red earmuffs, a gentle smile, holding nothing. No hat, no scarf. Light blue background." },
+    { "id": "fern", "name": "Fern", "prompt": "Fern: a friendly orange fox with a white chest, wearing a green scarf and a small gold jingle bell on a ribbon at the neck, holding nothing. No hat. Light purple background." },
+    { "id": "hoot", "name": "Hoot", "prompt": "Hoot: a round fluffy brown owl with big eyes, wearing a small red Santa hat and round glasses, holding nothing. No scarf. Light green background." }
+  ]
+}
