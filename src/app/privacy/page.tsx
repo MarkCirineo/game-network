@@ -70,7 +70,7 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="mt-2 text-text-muted text-sm">
-            Last updated: October 21, 2026
+            Last updated: December 13, 2026
           </p>
         </div>
 
@@ -150,7 +150,9 @@ export default function PrivacyPage() {
                 — When you play a game, temporary game state (moves, scores) is
                 held in memory on our servers for the duration of the session.
                 This data is not stored permanently and is deleted when the game
-                room closes.
+                room closes. If you&apos;re signed in, the result of each game you
+                finish is kept for your stats (see{" "}
+                <a href="#accounts" className="text-ember hover:text-ember/80">Accounts</a>).
               </li>
               <li>
                 <strong className="text-text-primary">Daily puzzle plays</strong>{" "}
@@ -219,6 +221,15 @@ export default function PrivacyPage() {
                 and stats follow you to any device. When you sign in, daily
                 puzzles you played in that browser as a guest are added to your
                 account.
+              </li>
+              <li>
+                <strong className="text-text-primary">Your game results</strong>{" "}
+                — for each multiplayer game you finish while signed in: which
+                game, when, whether you won, lost or drew, and the names the
+                other players used in that room, so you can see your record,
+                streaks and records against friends. Only you can see your
+                stats. Your name in a game also shows in the results of the
+                other signed-in players in it.
               </li>
               <li>
                 <strong className="text-text-primary">Packs you own</strong>{" "}

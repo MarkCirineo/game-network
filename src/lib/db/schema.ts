@@ -202,3 +202,80 @@ export const packTrial = pgTable(
     index("pack_trial_ip_started_idx").on(table.ipHash, table.startedAt),
   ],
 );
+
+// ------------------------------------------------------------
+// Game stats (docs/STATS_PLAN.md)
+// The game server sends each finished multiplayer game that had a
+// signed-in player (game-server/src/results.ts). `game_result` keeps
+// the game and everyone's name and outcome, guests included, for
+// "recent games"; `game_result_player` has one row per account in it,
+// for records and head-to-heads; `user_game_stats` is each account's
+// running totals per game, updated with every result (src/lib/stats.ts).
+// ------------------------------------------------------------
+
+export interface GameResultEntry {
+  name: string;
+  outcome: "win" | "loss" | "draw";
+  place: number;
+  score: number | null;
+  /** True for signed-in players */
+  account: boolean;
+}
+
+export const gameResult = pgTable(
+  "game_result",
+  {
+    /** Made by the game server, which also sends it to the players */
+    id: text("id").primaryKey(),
+    gameId: text("game_id").notNull(),
+    roomCode: text("room_code").notNull(),
+    playerCount: integer("player_count").notNull(),
+    endedBy: text("ended_by").$type<"win" | "draw" | "opponent-left">().notNull(),
+    players: jsonb("players").$type<GameResultEntry[]>().notNull(),
+    startedAt: timestamp("started_at").notNull(),
+    endedAt: timestamp("ended_at").notNull(),
+  },
+  (table) => [index("game_result_ended_idx").on(table.endedAt)],
+);
+
+export const gameResultPlayer = pgTable(
+  "game_result_player",
+  {
+    resultId: text("result_id")
+      .notNull()
+      .references(() => gameResult.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    gameId: text("game_id").notNull(),
+    /** The name they played under (their seat in game_result.players) */
+    name: text("name").notNull(),
+    outcome: text("outcome").$type<"win" | "loss" | "draw">().notNull(),
+    place: integer("place").notNull(),
+    endedAt: timestamp("ended_at").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.resultId, table.userId] }),
+    index("game_result_player_user_idx").on(table.userId, table.endedAt),
+    index("game_result_player_user_game_idx").on(table.userId, table.gameId),
+  ],
+);
+
+export const userGameStats = pgTable(
+  "user_game_stats",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    gameId: text("game_id").notNull(),
+    played: integer("played").default(0).notNull(),
+    wins: integer("wins").default(0).notNull(),
+    losses: integer("losses").default(0).notNull(),
+    draws: integer("draws").default(0).notNull(),
+    /** Wins in a row, up to the latest game (a loss or draw ends it) */
+    currentStreak: integer("current_streak").default(0).notNull(),
+    bestStreak: integer("best_streak").default(0).notNull(),
+    lastPlayedAt: timestamp("last_played_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.gameId] })],
+);

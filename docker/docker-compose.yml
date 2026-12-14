@@ -50,6 +50,8 @@ services:
       - NODE_ENV=production
       - PORT=3001
       - REDIS_URL=redis://redis:6379
+      # Where finished games with signed-in players go, for their stats
+      - SITE_INTERNAL_URL=http://web:3000
       - PACK_PASS_SECRET=${PACK_PASS_SECRET:?set PACK_PASS_SECRET in docker/.env}
     depends_on:
       redis:

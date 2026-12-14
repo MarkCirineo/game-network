@@ -118,7 +118,7 @@ Claude copies `.env.local` into the worktree and generates the local-only
 - Signed-in players join rooms as their username automatically (no name
   step). If the room refuses the name (a guest already took it), the normal
   name form shows with the room's message. Guests are unchanged.
-- **Later — verified account badge.** Show a small badge next to account
+- **Verified account badge (built with stats, docs/STATS_PLAN.md).** Show a small badge next to account
   players' names in lobbies, so other players can tell a real username from
   a guest typing the same name. It must be verified by the game server, not
   claimed by the browser: the site gives the game server a short-lived

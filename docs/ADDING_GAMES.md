@@ -58,6 +58,11 @@ export function getGameStatus(state: YourGameState): GameStatus {
 }
 ```
 
+Stats come free: when a game ends, the room saves the result for
+signed-in players (game-server/src/results.ts), using `winnerId` (`null`
+is a draw) and, for games of 3+ players, `scores` (keyed by player id)
+to rank everyone. Nothing to add per game as long as those are right.
+
 ### 4. Build the Game Component (`YourGameName.tsx`)
 
 ```typescript

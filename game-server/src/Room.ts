@@ -5,11 +5,14 @@
 // migration, reconnection, and message routing.
 // ============================================================
 
+import { randomUUID } from 'node:crypto';
 import type { WebSocket } from 'ws';
 import { Player } from './Player.js';
 import type { PlayerSnapshot } from './Player.js';
 import { GameEngine } from './GameEngine.js';
 import { trackServerEvent } from './analytics.js';
+import { countsForStats, reportGameResult, resultPlayers, type GameParticipant } from './results.js';
+import type { PassAccount } from '../../shared/accountPass.js';
 import type {
   ClientMessage,
   ServerMessage,
@@ -50,6 +53,7 @@ export interface RoomSnapshot {
   peakPlayers?: number;
   gameStartedAt?: number | null;
   gamePlayerCount?: number | null;
+  gameParticipants?: GameParticipant[] | null;
 }
 
 // ------------------------------------------------------------
@@ -122,6 +126,9 @@ export class Room {
   /** Players when the current game started; some may leave mid-game (analytics) */
   private gamePlayerCount: number | null = null;
 
+  /** Who was in the current game when it started (stats) */
+  private gameParticipants: GameParticipant[] | null = null;
+
   /** Timers for disconnect grace windows (keyed by player ID) */
   private disconnectTimers: Map<string, ReturnType<typeof setTimeout>> = new Map();
 
@@ -171,6 +178,7 @@ export class Room {
       isHost: player.id === this.hostId,
       isReady: player.isReady,
       isConnected: player.isConnected,
+      verified: player.account !== null && player.account.username.toLowerCase() === player.name.toLowerCase(),
     };
   }
 
@@ -381,7 +389,13 @@ export class Room {
    * Add a new player (or spectator if room is full).
    * @returns The Player/Spectator ID, or null if rejected.
    */
-  addPlayer(id: string, name: string, sessionToken: string, ws: WebSocket): string | null {
+  addPlayer(
+    id: string,
+    name: string,
+    sessionToken: string,
+    ws: WebSocket,
+    account: PassAccount | null = null,
+  ): string | null {
     // Check for session conflict (same token already connected)
     for (const p of this.players.values()) {
       if (p.sessionToken === sessionToken && p.isConnected) {
@@ -404,6 +418,11 @@ export class Room {
     }
 
     const player = new Player(id, name, sessionToken, ws);
+    // One account plays once per room: a second tab on the same account
+    // plays unrecorded, so nobody records games against themselves
+    const accountTaken =
+      account !== null && Array.from(this.players.values()).some((p) => p.account?.userId === account.userId);
+    player.account = accountTaken ? null : account;
     this.players.set(id, player);
     this.joinOrder.push(id);
     this.lastActivity = Date.now();
@@ -470,6 +489,8 @@ export class Room {
 
     const player = this.players.get(id);
     if (!player) return;
+    // When they actually left (the reconnect window ran after that)
+    const leftAt = player.disconnectedAt ?? Date.now();
 
     // Cancel any pending disconnect timer
     const timer = this.disconnectTimers.get(id);
@@ -512,7 +533,7 @@ export class Room {
         winnerId: remainingPlayer?.id ?? null,
         reason: 'Opponent disconnected',
       };
-      this.finishGame(status, 'opponent-left');
+      this.finishGame(status, 'opponent-left', leftAt);
       this.log('Game ended: opponent disconnected');
     }
 
@@ -822,9 +843,29 @@ export class Room {
   // ----------------------------------------------------------
 
   /** End the current game and tell everyone */
-  private finishGame(status: GameStatus, result: 'win' | 'draw' | 'opponent-left'): void {
+  private finishGame(status: GameStatus, result: 'win' | 'draw' | 'opponent-left', leftAt?: number): void {
     this.phase = 'finished';
-    this.broadcast({ type: 'game_over', result: status });
+
+    // Signed-in players' stats: the result goes to the site under an id
+    // the players also get, so their game-over screen can show their record
+    const endedAt = Date.now();
+    const report = {
+      gameId: this.gameId,
+      roomCode: this.roomCode,
+      startedAt: this.gameStartedAt ?? endedAt,
+      endedAt,
+      endedBy: result,
+      players: resultPlayers(this.gameParticipants ?? [], status),
+    };
+    let finalStatus = status;
+    if (countsForStats(report, leftAt)) {
+      const id = randomUUID();
+      finalStatus = { ...status, resultId: id };
+      reportGameResult({ id, ...report });
+    }
+    this.gameParticipants = null;
+
+    this.broadcast({ type: 'game_over', result: finalStatus });
 
     trackServerEvent('game-finished', {
       game: this.gameId,
@@ -841,6 +882,11 @@ export class Room {
     this.gamesPlayed += 1;
     this.gameStartedAt = Date.now();
     this.gamePlayerCount = this.players.size;
+    this.gameParticipants = Array.from(this.players.values()).map((p) => ({
+      playerId: p.id,
+      name: p.name,
+      account: p.account,
+    }));
 
     const base = {
       game: this.gameId,
@@ -896,6 +942,7 @@ export class Room {
       peakPlayers: this.peakPlayers,
       gameStartedAt: this.gameStartedAt,
       gamePlayerCount: this.gamePlayerCount,
+      gameParticipants: this.gameParticipants,
     };
   }
 
@@ -922,6 +969,7 @@ export class Room {
     room.peakPlayers = snapshot.peakPlayers ?? snapshot.players.length;
     room.gameStartedAt = snapshot.gameStartedAt ?? null;
     room.gamePlayerCount = snapshot.gamePlayerCount ?? null;
+    room.gameParticipants = snapshot.gameParticipants ?? null;
 
     // Restore players (all start disconnected)
     for (const ps of snapshot.players) {

@@ -24,6 +24,8 @@ interface GameOverProps {
   rematchRequests: Set<string>;
   /** Optional game-specific content shown under the announcement */
   details?: ReactNode;
+  /** The player's record (stats), shown above the actions */
+  record?: ReactNode;
 }
 
 // Confetti colors matching the ArcadeKit palette
@@ -79,6 +81,7 @@ export function GameOver({
   onBackToGames,
   rematchRequests,
   details,
+  record,
 }: GameOverProps) {
   const isDraw = result.winnerId === null;
   const winner = result.winnerId
@@ -203,6 +206,18 @@ export function GameOver({
               </div>
             ))}
           </div>
+        </motion.div>
+      )}
+
+      {/* The player's record after this game */}
+      {record && (
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.45, duration: 0.4 }}
+          className="flex w-full justify-center"
+        >
+          {record}
         </motion.div>
       )}
 
