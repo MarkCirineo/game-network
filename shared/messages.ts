@@ -17,6 +17,8 @@ export interface PlayerInfo {
   isConnected: boolean;
   /** Signed in: the game server checked an account pass for this name */
   verified?: boolean;
+  /** Signed in under any name: their games count for stats */
+  signedIn?: boolean;
 }
 
 export interface SpectatorInfo {
@@ -62,6 +64,8 @@ export type ClientMessage =
   /** Host only: the options picked so far in the lobby, shown to everyone */
   | { type: 'lobby_options'; options: Record<string, unknown> }
   | { type: 'rematch_request' }
+  /** A player who signed in after joining hands over their account pass (stats) */
+  | { type: 'account_pass'; pass: string }
   | { type: 'ping' };
 
 // ------------------------------------------------------------

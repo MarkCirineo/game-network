@@ -160,6 +160,8 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
     // Find the reconnected player to set up connectionMap
     for (const player of room.players.values()) {
       if (player.sessionToken === sessionToken && player.isConnected) {
+        // Signed in since they first joined: their pass comes along
+        room.attachAccount(player.id, url.searchParams.get('accountPass'));
         connectionMap.set(ws, { roomCode, playerId: player.id, isSpectator: false });
         setupPlayerSocket(ws, room, player.id, false);
         return;

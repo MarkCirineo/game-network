@@ -12,7 +12,7 @@ import type { PlayerSnapshot } from './Player.js';
 import { GameEngine } from './GameEngine.js';
 import { trackServerEvent } from './analytics.js';
 import { countedParticipants, countsForStats, reportGameResult, resultPlayers, type GameParticipant } from './results.js';
-import type { PassAccount } from '../../shared/accountPass.js';
+import { checkAccountPass, type PassAccount } from '../../shared/accountPass.js';
 import type {
   ClientMessage,
   ServerMessage,
@@ -179,6 +179,7 @@ export class Room {
       isReady: player.isReady,
       isConnected: player.isConnected,
       verified: player.account !== null && player.account.username.toLowerCase() === player.name.toLowerCase(),
+      signedIn: player.account !== null,
     };
   }
 
@@ -629,6 +630,9 @@ export class Room {
       case 'rematch_request':
         this.handleRematchRequest(playerId);
         break;
+      case 'account_pass':
+        this.attachAccount(playerId, msg.pass);
+        break;
       default:
         if (player) {
           player.send({ type: 'error', code: 'INVALID_MESSAGE', message: `Unknown message type` });
@@ -816,6 +820,31 @@ export class Room {
     this.broadcastGameStarted();
     this.broadcastGameState();
 
+    this.markDirty();
+  }
+
+  /**
+   * A player who signed in after joining (or rejoined with a pass) gets
+   * their account, so their games count for stats from now on, the game
+   * in progress included. Ignored if they already have one, the pass
+   * isn't valid, or the account already has a seat in this room.
+   */
+  attachAccount(playerId: string, pass: unknown): void {
+    const player = this.players.get(playerId);
+    if (!player || player.account) return;
+    const account = checkAccountPass(pass, this.roomCode);
+    if (!account) return;
+    if (Array.from(this.players.values()).some((p) => p.account?.userId === account.userId)) return;
+
+    player.account = account;
+    const participant = this.gameParticipants?.find((p) => p.playerId === playerId);
+    if (participant) participant.account = account;
+    this.log(`Player "${player.name}" (${playerId}) signed in`);
+
+    // Everyone's player list picks up the verified badge
+    for (const p of this.players.values()) {
+      p.send({ type: 'room_state', room: this.getRoomState(p.id), yourPlayerId: p.id });
+    }
     this.markDirty();
   }
 
