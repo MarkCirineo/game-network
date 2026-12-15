@@ -162,9 +162,13 @@ export function GameLobby({
             </p>
           ) : (
             <p>
-              <span className="font-semibold">Want to keep score?</span> Sign in (free, and you can play without it)
+              <span className="font-semibold">Want to keep score?</span> Sign in (free and optional)
               and your games here count toward your record and win streaks.
-              {otherPlayer ? ` If ${otherPlayer.name} signs in too, you'll both see your score against each other.` : ""}{" "}
+              {otherPlayer
+                ? otherPlayer.signedIn
+                  ? ` ${otherPlayer.name} is signed in, so you'll also see your score against each other.`
+                  : ` If ${otherPlayer.name} signs in too, you'll both see your score against each other.`
+                : ""}{" "}
               <Link
                 href={SIGN_IN_TAB_HREF}
                 target="_blank"
