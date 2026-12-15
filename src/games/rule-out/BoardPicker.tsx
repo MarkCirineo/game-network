@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 import { openSignInTab, SIGN_IN_TAB_HREF } from '@/lib/signInTab';
 import type { LobbyOptionsProps } from '@/games/types';
 import { getBoard, DEFAULT_BOARD_ID } from '../../../shared/boards';
-import { BOARD_PACKS, freeUntilLabel } from '../../../shared/boards/packs';
+import { boardPacks, freeUntilLabel } from '../../../shared/boards/packs';
 import { PACKS_PATH, usePackStatuses, type PackWithStatus } from './packs';
 
 function badge(pack: PackWithStatus | undefined): { text: string; tone: string } {
@@ -36,7 +36,7 @@ export default function BoardPicker({ isHost, options, onOptionsChange }: LobbyO
   const statuses = usePackStatuses();
   const selectedId = typeof options.board === 'string' ? options.board : DEFAULT_BOARD_ID;
   const selected = statuses?.find((p) => p.id === selectedId);
-  const selectedPack = BOARD_PACKS.find((p) => p.id === selectedId);
+  const selectedPack = boardPacks().find((p) => p.id === selectedId);
 
   return (
     <div className="rounded-xl border border-white/5 bg-surface p-4 xl:p-5">
@@ -71,7 +71,7 @@ export default function BoardPicker({ isHost, options, onOptionsChange }: LobbyO
       ) : (
         <>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {BOARD_PACKS.map((pack) => {
+            {boardPacks().map((pack) => {
               const status = statuses?.find((p) => p.id === pack.id);
               const isSelected = pack.id === selectedId;
               const locked = status

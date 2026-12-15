@@ -7,7 +7,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { ownedPack } from "@/lib/db/schema";
-import { BOARD_PACKS, type BoardPack } from "../../shared/boards/packs";
+import { boardPacks, type BoardPack } from "../../shared/boards/packs";
 
 /**
  * Why a pack is or isn't available to a host:
@@ -51,7 +51,7 @@ export async function packsFor(
   usedTrials: Set<string> = new Set(),
 ): Promise<PackWithStatus[]> {
   const owned = userId ? await ownedPackIds(userId) : new Set<string>();
-  return BOARD_PACKS.map((pack) => {
+  return boardPacks().map((pack) => {
     const status = packStatus(pack, userId !== null, owned);
     return {
       ...pack,
