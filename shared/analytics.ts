@@ -108,6 +108,7 @@ export interface ClientEvents {
  *   after-game-daily  {}                  Daily Rank link on the game-over screen
  *   game-record-sign-in {}                "Sign in to keep your record" on a guest's game-over screen
  *   game-record-stats {}                  "All your stats" under a signed-in player's record
+ *   handoff-stats-sign-in {}            "Sign in" in the keep-score note for players from a partner site
  */
 
 // ------------------------------------------------------------

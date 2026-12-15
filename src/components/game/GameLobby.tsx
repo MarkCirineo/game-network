@@ -11,7 +11,9 @@ import { cn } from "@/lib/utils";
 import { gameRegistry } from "@/games/registry";
 import { InvitePanel } from "./InvitePanel";
 import { PlayerList } from "./PlayerList";
-import { Users, Play, CheckCircle2, Settings, Loader2 } from "lucide-react";
+import Link from "next/link";
+import { Users, Play, CheckCircle2, Settings, Loader2, BarChart3 } from "lucide-react";
+import { openSignInTab, SIGN_IN_TAB_HREF } from "@/lib/signInTab";
 import type { PlayerInfo, SpectatorInfo } from "../../../shared/messages";
 import type { GameOptionSchema } from "../../../shared/gameOptions";
 import type { GameDefinition } from "@/games/types";
@@ -36,6 +38,10 @@ interface GameLobbyProps {
   LobbyOptions?: GameDefinition["LobbyOptions"];
   /** Both players were just sent here together from a partner site */
   arrivedTogether?: boolean;
+  /** This player came from a partner site (show the keep-score nudge) */
+  fromPartner?: boolean;
+  /** This browser is signed in to an account */
+  signedIn?: boolean;
 }
 
 // Framer Motion variants for staggered entrance
@@ -69,6 +75,8 @@ export function GameLobby({
   onOptionsChange,
   LobbyOptions,
   arrivedTogether = false,
+  fromPartner = false,
+  signedIn = false,
 }: GameLobbyProps) {
   const game = gameRegistry.byId(gameId);
   const isHost = myPlayerId != null && myPlayerId === hostId;
@@ -134,6 +142,41 @@ export function GameLobby({
               <span className="font-semibold">You&apos;re in!</span>
               {` ${hostPlayer?.name ?? "Your opponent"} is picking a board. Hit Ready Up when you're set.`}
             </>
+          )}
+        </motion.div>
+      )}
+
+      {/* Keep score: players from a partner site have never seen stats */}
+      {fromPartner && (
+        <motion.div
+          variants={item}
+          className="flex items-start gap-2.5 rounded-xl border border-cyan/20 bg-cyan/5 px-4 py-3 text-sm text-foreground"
+        >
+          <BarChart3 className="mt-0.5 h-4 w-4 shrink-0 text-cyan" />
+          {signedIn ? (
+            <p>
+              You&apos;re signed in, so your games here count toward your record and win streaks.
+              {otherPlayer && !otherPlayer.signedIn
+                ? ` If ${otherPlayer.name} signs in too, you'll both see your score against each other.`
+                : ""}
+            </p>
+          ) : (
+            <p>
+              <span className="font-semibold">Want to keep score?</span> Sign in (free, and you can play without it)
+              and your games here count toward your record and win streaks.
+              {otherPlayer ? ` If ${otherPlayer.name} signs in too, you'll both see your score against each other.` : ""}{" "}
+              <Link
+                href={SIGN_IN_TAB_HREF}
+                target="_blank"
+                data-umami-event="handoff-stats-sign-in"
+                onClick={(e) => {
+                  if (openSignInTab()) e.preventDefault();
+                }}
+                className="font-semibold text-cyan hover:text-cyan/80"
+              >
+                Sign in or create an account
+              </Link>
+            </p>
           )}
         </motion.div>
       )}

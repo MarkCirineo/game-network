@@ -6,7 +6,7 @@
 
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -39,6 +39,7 @@ import type {
 import type { ComponentType } from "react";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { readHandoff, clearHandoffFromUrl } from "@/lib/handoff";
+import { listenForSignIn } from "@/lib/signInTab";
 
 interface GameShellProps {
   roomCode: string;
@@ -169,7 +170,9 @@ export function GameShell({
   // Signed-in players join as their username, without the name step.
   // If the room refuses it (e.g. a guest already took that name), the
   // join error shows the normal name form instead.
-  const { data: accountSession, isPending: accountPending } = authClient.useSession();
+  const { data: accountSession, isPending: accountPending, refetch: refetchAccount } = authClient.useSession();
+  // Signing in from the lobby happens in another tab; pick it up here
+  useEffect(() => listenForSignIn(() => void refetchAccount()), [refetchAccount]);
   const accountName =
     accountSession?.user.displayUsername || accountSession?.user.username || null;
   // Players sent over from a partner site join under the name they
@@ -200,10 +203,18 @@ export function GameShell({
     };
   }, [accountUserId, roomCode]);
   const accountPassReady = !accountPending && (!accountUserId || accountPass?.userId === accountUserId);
+  // Only the first connection waits for the pass: signing in later must
+  // not drop the player from the room while the new pass loads
+  const [passWaitDone, setPassWaitDone] = useState(false);
+  if (accountPassReady && !passWaitDone) setPassWaitDone(true);
 
   const autoName = accountPending ? null : (accountName ?? handoff?.name ?? null);
   const autoJoining = !hasJoined && Boolean(autoName) && !joinError;
-  const joinName = hasJoined ? playerName : autoJoining ? (autoName ?? "") : "";
+  // Keep the name the room knows: signing in afterwards (a username
+  // replacing a partner-site name) mustn't rejoin under a new name
+  const [autoJoinedAs, setAutoJoinedAs] = useState<string | null>(null);
+  if (autoJoining && myPlayerId && autoName && autoJoinedAs === null) setAutoJoinedAs(autoName);
+  const joinName = hasJoined ? playerName : autoJoining ? (autoJoinedAs ?? autoName ?? "") : "";
 
   // Remember the auto-join for this tab, so a refresh rejoins the same way
   useEffect(() => {
@@ -216,8 +227,20 @@ export function GameShell({
     playerName: joinName,
     sessionToken,
     accountPass: accountPass?.userId === accountUserId ? accountPass?.pass : null,
-    enabled: (hasJoined || autoJoining) && !!joinName && accountPassReady,
+    enabled: (hasJoined || autoJoining) && !!joinName && (passWaitDone || accountPassReady),
   });
+
+  // Signed in after joining (e.g. from the lobby's sign-in tab): hand the
+  // room the pass, so this player's games count from now on
+  const handedPass = useRef<string | null>(null);
+  const currentPass = accountPass?.userId === accountUserId ? accountPass?.pass : null;
+  useEffect(() => {
+    if (connectionStatus !== "connected" || !myPlayerId || !currentPass) return;
+    const key = `${myPlayerId}:${currentPass}`;
+    if (handedPass.current === key) return;
+    handedPass.current = key;
+    sendMessage({ type: "account_pass", pass: currentPass });
+  }, [connectionStatus, myPlayerId, currentPass, sendMessage]);
 
   // The host shares their lobby choices so everyone sees them (e.g. the
   // board); everyone else shows the host's choices instead of their own
@@ -465,6 +488,8 @@ export function GameShell({
                   onOptionsChange={setGameOptions}
                   LobbyOptions={LobbyOptions}
                   arrivedTogether={handoff?.together === true}
+                  fromPartner={handoff !== null}
+                  signedIn={accountUserId !== null}
                 />
               </motion.div>
             )}
