@@ -456,10 +456,11 @@ export function GameShell({
         className={`mx-auto flex w-full max-w-4xl flex-1 px-4 py-4 ${wideLayout ? "xl:max-w-none" : ""}`}
       >
         {/* Game area — always centered. A wide game being played uses the
-            full height instead (it sizes its board to fit the window). */}
+            full height instead (it sizes its board to fit the window), and
+            the lobby is tall enough to start at the top. */}
         <div
           className={`mx-auto flex w-full flex-col items-center ${
-            wideLayout && phase === "playing" ? "" : "lg:mt-[12vh] xl:mt-[15vh]"
+            (wideLayout && phase === "playing") || phase === "waiting" ? "" : "lg:mt-[12vh] xl:mt-[15vh]"
           }`}
         >
           <AnimatePresence mode="wait">
