@@ -38,7 +38,7 @@ const API_REVISION = "2026-05-20";
 const MODEL = process.env.PACK_ART_MODEL || "gemini-nano-banana-3";
 // List price is $0.0336 per 1K image; the estimate adds headroom for the
 // prompt, the two reference images and thinking tokens.
-const EST_USD_PER_IMAGE = Number(process.env.PACK_ART_EST_USD || 0.06);
+const EST_USD_PER_IMAGE = Number(process.env.PACK_ART_EST_USD || 0.055);
 const BUDGET_USD = Number(process.env.PACK_ART_BUDGET_USD || 5);
 const HARD_MAX_PER_RUN = 60;
 const MAX_PER_RUN = Math.min(Number(process.env.PACK_ART_MAX_PER_RUN || 30), HARD_MAX_PER_RUN);
