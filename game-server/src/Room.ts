@@ -841,6 +841,18 @@ export class Room {
     if (participant) participant.account = account;
     this.log(`Player "${player.name}" (${playerId}) signed in`);
 
+    // Still in the lobby: show them under their username (and its badge)
+    // instead of the name they joined with, unless someone else has it.
+    // Names never change once a game has started.
+    const username = account.username;
+    const nameTaken = Array.from(this.players.values()).some(
+      (p) => p.id !== playerId && p.name.toLowerCase() === username.toLowerCase(),
+    );
+    if (this.phase === 'waiting' && !nameTaken && player.name !== username) {
+      this.log(`Player "${player.name}" (${playerId}) is now "${username}"`);
+      player.name = username;
+    }
+
     // Everyone's player list picks up the verified badge
     for (const p of this.players.values()) {
       p.send({ type: 'room_state', room: this.getRoomState(p.id), yourPlayerId: p.id });
