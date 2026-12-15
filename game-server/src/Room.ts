@@ -11,7 +11,7 @@ import { Player } from './Player.js';
 import type { PlayerSnapshot } from './Player.js';
 import { GameEngine } from './GameEngine.js';
 import { trackServerEvent } from './analytics.js';
-import { countsForStats, reportGameResult, resultPlayers, type GameParticipant } from './results.js';
+import { countedParticipants, countsForStats, reportGameResult, resultPlayers, type GameParticipant } from './results.js';
 import type { PassAccount } from '../../shared/accountPass.js';
 import type {
   ClientMessage,
@@ -491,6 +491,8 @@ export class Room {
     if (!player) return;
     // When they actually left (the reconnect window ran after that)
     const leftAt = player.disconnectedAt ?? Date.now();
+    const participant = this.phase === 'playing' ? this.gameParticipants?.find((p) => p.playerId === id) : undefined;
+    if (participant) participant.leftAt = leftAt;
 
     // Cancel any pending disconnect timer
     const timer = this.disconnectTimers.get(id);
@@ -849,13 +851,21 @@ export class Room {
     // Signed-in players' stats: the result goes to the site under an id
     // the players also get, so their game-over screen can show their record
     const endedAt = Date.now();
+    const startedAt = this.gameStartedAt ?? endedAt;
+    // Someone still in their reconnect window left when they disconnected
+    for (const participant of this.gameParticipants ?? []) {
+      const player = this.players.get(participant.playerId);
+      if (participant.leftAt === undefined && player && !player.isConnected && player.disconnectedAt !== null) {
+        participant.leftAt = player.disconnectedAt;
+      }
+    }
     const report = {
       gameId: this.gameId,
       roomCode: this.roomCode,
-      startedAt: this.gameStartedAt ?? endedAt,
+      startedAt,
       endedAt,
       endedBy: result,
-      players: resultPlayers(this.gameParticipants ?? [], status),
+      players: resultPlayers(countedParticipants(this.gameParticipants ?? [], startedAt), status),
     };
     let finalStatus = status;
     if (countsForStats(report, leftAt)) {

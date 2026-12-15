@@ -25,6 +25,8 @@ export interface GameParticipant {
   playerId: string;
   name: string;
   account: PassAccount | null;
+  /** When they left mid-game (the game went on without them) */
+  leftAt?: number;
 }
 
 const RETRY_DELAY_MS = 2_000;
@@ -37,15 +39,16 @@ function siteUrl(): string | null {
 }
 
 /**
- * Each participant's outcome and place. A draw is a draw for everyone;
- * otherwise the winner wins and everyone else (including anyone who
- * left) loses. Places come from scores when the game keeps them.
+ * Each participant's outcome and place, from who was in the game when
+ * it started. The winner wins and everyone else (including anyone who
+ * left) loses. With no winner, it's a draw: for everyone in a game
+ * without scores, and for the players tied for first in one with
+ * scores (everyone below them loses). Places come from scores when
+ * the game keeps them; ties share a place.
  */
 export function resultPlayers(participants: GameParticipant[], status: GameStatus): GameResultPlayer[] {
   const scores = status.scores ?? null;
   return participants.map((p) => {
-    const outcome: GameOutcome =
-      status.winnerId == null ? 'draw' : p.playerId === status.winnerId ? 'win' : 'loss';
     const score = scores && typeof scores[p.playerId] === 'number' ? scores[p.playerId] : null;
     let place: number;
     if (scores && score !== null) {
@@ -53,10 +56,22 @@ export function resultPlayers(participants: GameParticipant[], status: GameStatu
     } else if (scores) {
       place = participants.length; // left before the end
     } else {
-      place = outcome === 'loss' ? 2 : 1;
+      place = status.winnerId == null || p.playerId === status.winnerId ? 1 : 2;
     }
+    const outcome: GameOutcome =
+      status.winnerId != null
+        ? p.playerId === status.winnerId ? 'win' : 'loss'
+        : place === 1 ? 'draw' : 'loss';
     return { userId: p.account?.userId ?? null, name: p.name, outcome, place, score };
   });
+}
+
+/**
+ * Who counts in a game's result: anyone who left within the first
+ * 30 seconds of a game that went on without them didn't really play.
+ */
+export function countedParticipants(participants: GameParticipant[], startedAt: number): GameParticipant[] {
+  return participants.filter((p) => p.leftAt === undefined || p.leftAt - startedAt >= MIN_ABANDONED_GAME_MS);
 }
 
 /**

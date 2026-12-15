@@ -135,7 +135,7 @@ export interface HeadToHead {
   draws: number;
 }
 
-/** This account's record against each of the given accounts, in one game (or all games) */
+/** This account's record against each of the given accounts, in one game (or all games): finishing above them is a win, below a loss, level a draw */
 async function headToHead(userId: string, opponentIds: string[] | null, gameId: string | null, limit = 50): Promise<
   (HeadToHead & { userId: string; played: number })[]
 > {
@@ -150,9 +150,9 @@ async function headToHead(userId: string, opponentIds: string[] | null, gameId: 
   }>(sql`
     select o.user_id,
            coalesce(u.display_username, u.username) as name,
-           count(*) filter (where me.outcome = 'win')::int as wins,
-           count(*) filter (where o.outcome = 'win')::int as losses,
-           count(*) filter (where me.outcome = 'draw' and o.outcome = 'draw')::int as draws,
+           count(*) filter (where me.place < o.place)::int as wins,
+           count(*) filter (where me.place > o.place)::int as losses,
+           count(*) filter (where me.place = o.place)::int as draws,
            count(*)::int as played
       from ${gameResultPlayer} me
       join ${gameResultPlayer} o on o.result_id = me.result_id and o.user_id <> me.user_id

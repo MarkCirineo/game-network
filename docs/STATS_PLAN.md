@@ -82,8 +82,14 @@ Head-to-head records are a query over `game_result_player` for two user ids
   Scissors, Rule Out): winner wins, the other loses; `winnerId: null` is a draw
   for both.
 - Up to 8 players (Hangman, Word Scramble, Reaction Race): the winner gets a
-  win, everyone else a loss; `place` comes from `scores` when the engine sends
-  them, so "top 3 finishes" is possible later.
+  win, everyone else a loss; `place` comes from `scores` (ties share a
+  place). A tie for first (`winnerId: null`) is a draw for the players tied
+  for first and a loss for everyone below them.
+- Head-to-head records compare places: finishing above someone is a win
+  against them, below a loss, level a draw (the same as win/loss/draw in
+  two-player games).
+- Someone who leaves in the first 30 seconds of a game that goes on without
+  them isn't recorded at all.
 - Opponent left mid-game: open question below.
 - Rule Out trial games count like any other game.
 
