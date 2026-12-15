@@ -6,7 +6,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { Eye, Check, Circle, Crown } from "lucide-react";
+import { Eye, Check, Circle, Crown, BadgeCheck } from "lucide-react";
 import type { PlayerInfo, SpectatorInfo, RoomPhase } from "../../../shared/messages";
 
 // Rotating avatar color palette
@@ -89,6 +89,14 @@ export function PlayerList({
               >
                 {player.name}
               </span>
+              {player.verified && (
+                <BadgeCheck
+                  className="h-3.5 w-3.5 shrink-0 text-cyan"
+                  aria-label="Signed-in account"
+                >
+                  <title>Signed-in account</title>
+                </BadgeCheck>
+              )}
               {isMe && (
                 <span className="shrink-0 text-[10px] text-text-muted">(You)</span>
               )}

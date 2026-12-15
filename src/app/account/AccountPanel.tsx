@@ -252,6 +252,15 @@ export function AccountPanel({
         )}
       </Section>
 
+      <Section title="Stats">
+        <div className="flex items-center justify-between gap-3 text-sm">
+          <span className="text-text-secondary">Your wins, streaks and records against friends.</span>
+          <Link href="/account/stats" className="shrink-0 font-medium text-ember hover:text-ember/80">
+            See your stats
+          </Link>
+        </div>
+      </Section>
+
       <Section title="Board packs">
         <ul className="flex flex-col gap-2">
           {packs.map((pack) => (

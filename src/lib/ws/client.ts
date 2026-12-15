@@ -20,6 +20,8 @@ interface UseGameSocketOptions {
   roomCode: string;
   playerName: string;
   sessionToken: string;
+  /** Signed-in players: the site's pass for this room (stats, verified badge) */
+  accountPass?: string | null;
   enabled?: boolean;
 }
 
@@ -33,6 +35,7 @@ export function useGameSocket({
   roomCode,
   playerName,
   sessionToken,
+  accountPass = null,
   enabled = true,
 }: UseGameSocketOptions): UseGameSocketReturn {
   const wsRef = useRef<WebSocket | null>(null);
@@ -47,11 +50,16 @@ export function useGameSocket({
   const playerNameRef = useRef(playerName);
   const sessionTokenRef = useRef(sessionToken);
   const enabledRef = useRef(enabled);
+  const accountPassRef = useRef(accountPass);
 
   roomCodeRef.current = roomCode;
   playerNameRef.current = playerName;
   sessionTokenRef.current = sessionToken;
   enabledRef.current = enabled;
+  // Set before the connect effect below runs (effects run in order)
+  useEffect(() => {
+    accountPassRef.current = accountPass;
+  }, [accountPass]);
 
   const connectionStatus = useGameStore((s) => s.connectionStatus);
 
@@ -130,7 +138,8 @@ export function useGameSocket({
     actions.setConnectionStatus(attemptRef.current === 0 ? "connecting" : "reconnecting");
 
     const currentPlayerName = playerNameRef.current;
-    const url = `${WS_URL}?roomCode=${roomCodeRef.current}&playerName=${encodeURIComponent(currentPlayerName)}&sessionToken=${sessionTokenRef.current}`;
+    const pass = accountPassRef.current;
+    const url = `${WS_URL}?roomCode=${roomCodeRef.current}&playerName=${encodeURIComponent(currentPlayerName)}&sessionToken=${sessionTokenRef.current}${pass ? `&accountPass=${encodeURIComponent(pass)}` : ""}`;
     const ws = new WebSocket(url);
     wsRef.current = ws;
 

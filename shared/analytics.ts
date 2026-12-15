@@ -106,6 +106,8 @@ export interface ClientEvents {
  *   trial-unlock      { pack }            Unlock button after a free game (Rule Out)
  *   guest-host-pack   { pack }            "Host it yourself" after a paid-pack game
  *   after-game-daily  {}                  Daily Rank link on the game-over screen
+ *   game-record-sign-in {}                "Sign in to keep your record" on a guest's game-over screen
+ *   game-record-stats {}                  "All your stats" under a signed-in player's record
  */
 
 // ------------------------------------------------------------

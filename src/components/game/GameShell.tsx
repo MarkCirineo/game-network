@@ -28,6 +28,7 @@ import { InvitePanel } from "./InvitePanel";
 import { ReconnectOverlay } from "./ReconnectOverlay";
 import { GameLobby } from "./GameLobby";
 import { GameOver } from "./GameOver";
+import { GameRecord } from "./GameRecord";
 
 import type {
   GameComponentProps,
@@ -177,6 +178,29 @@ export function GameShell({
   useEffect(() => {
     if (handoff) clearHandoffFromUrl();
   }, [handoff]);
+  // Signed-in players get a pass from the site first, so the game server
+  // knows their account (stats, verified badge). Guests don't wait.
+  const accountUserId = accountSession?.user.id ?? null;
+  const [accountPass, setAccountPass] = useState<{ userId: string; pass: string | null } | null>(null);
+  useEffect(() => {
+    if (!accountUserId) return;
+    let cancelled = false;
+    fetch("/api/rooms/account-pass", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ roomCode }),
+    })
+      .then(async (res) => (res.ok ? ((await res.json()) as { pass?: string }).pass ?? null : null))
+      .catch(() => null)
+      .then((pass) => {
+        if (!cancelled) setAccountPass({ userId: accountUserId, pass });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [accountUserId, roomCode]);
+  const accountPassReady = !accountPending && (!accountUserId || accountPass?.userId === accountUserId);
+
   const autoName = accountPending ? null : (accountName ?? handoff?.name ?? null);
   const autoJoining = !hasJoined && Boolean(autoName) && !joinError;
   const joinName = hasJoined ? playerName : autoJoining ? (autoName ?? "") : "";
@@ -191,7 +215,8 @@ export function GameShell({
     roomCode,
     playerName: joinName,
     sessionToken,
-    enabled: (hasJoined || autoJoining) && !!joinName,
+    accountPass: accountPass?.userId === accountUserId ? accountPass?.pass : null,
+    enabled: (hasJoined || autoJoining) && !!joinName && accountPassReady,
   });
 
   // The host shares their lobby choices so everyone sees them (e.g. the
@@ -488,6 +513,15 @@ export function GameShell({
                     router.push("/games");
                   }}
                   rematchRequests={rematchRequests}
+                  record={
+                    isSpectator ? undefined : (
+                      <GameRecord
+                        resultId={gameResult.resultId}
+                        signedIn={accountUserId !== null}
+                        gameName={gameName}
+                      />
+                    )
+                  }
                   details={
                     ResultComponent ? (
                       <ResultComponent

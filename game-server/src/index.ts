@@ -11,6 +11,7 @@ import { randomUUID } from 'node:crypto';
 import { RoomManager } from './RoomManager.js';
 import { RoomStore } from './RoomStore.js';
 import type { CreateRoomRequest } from '../../shared/messages.js';
+import { checkAccountPass } from '../../shared/accountPass.js';
 
 // ------------------------------------------------------------
 // Configuration
@@ -168,7 +169,10 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
 
   // New player/spectator join
   const playerId = randomUUID();
-  const joinedId = room.addPlayer(playerId, playerName, sessionToken, ws);
+  // Signed-in players bring a pass from the site; without a valid one
+  // they join like any guest (it only matters for stats and the badge)
+  const account = checkAccountPass(url.searchParams.get('accountPass'), roomCode);
+  const joinedId = room.addPlayer(playerId, playerName, sessionToken, ws, account);
 
   if (!joinedId) {
     ws.close(4002, 'Join rejected');

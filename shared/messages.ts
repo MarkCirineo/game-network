@@ -15,6 +15,8 @@ export interface PlayerInfo {
   isHost: boolean;
   isReady: boolean;
   isConnected: boolean;
+  /** Signed in: the game server checked an account pass for this name */
+  verified?: boolean;
 }
 
 export interface SpectatorInfo {
@@ -44,6 +46,8 @@ export interface GameStatus {
   winnerId?: string | null; // null = draw
   scores?: Record<string, number>;
   reason?: string;
+  /** Set by the room when the game ends: the id the result is saved under (stats) */
+  resultId?: string;
 }
 
 // ------------------------------------------------------------

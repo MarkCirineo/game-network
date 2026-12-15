@@ -1,5 +1,6 @@
 import type { WebSocket } from 'ws';
 import type { ServerMessage } from '../../shared/messages.js';
+import type { PassAccount } from '../../shared/accountPass.js';
 
 // ------------------------------------------------------------
 // Snapshot type for persistence (JSON-serializable)
@@ -11,6 +12,7 @@ export interface PlayerSnapshot {
   sessionToken: string;
   isReady: boolean;
   lastActivity: number;
+  account?: PassAccount | null;
 }
 
 export class Player {
@@ -37,6 +39,9 @@ export class Player {
 
   /** Timestamp when the player disconnected (for reconnect window) */
   disconnectedAt: number | null;
+
+  /** The signed-in account, when the player joined with a valid account pass (stats) */
+  account: PassAccount | null = null;
 
   constructor(
     id: string,
@@ -107,6 +112,7 @@ export class Player {
       sessionToken: this.sessionToken,
       isReady: this.isReady,
       lastActivity: this.lastActivity,
+      account: this.account,
     };
   }
 
@@ -127,6 +133,7 @@ export class Player {
       isReady: snapshot.isReady,
       lastActivity: snapshot.lastActivity,
       disconnectedAt: Date.now(), // Mark as just-disconnected for reconnect window
+      account: snapshot.account ?? null,
     });
     return player;
   }

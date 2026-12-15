@@ -32,7 +32,8 @@ interface PackPassPayload {
   t?: 1;
 }
 
-function secret(): string | null {
+/** The signing secret shared by the site and the game server (null when missing in production) */
+export function secret(): string | null {
   const value = process.env.PACK_PASS_SECRET;
   if (value) return value;
   return process.env.NODE_ENV === "production" ? null : DEV_SECRET;
