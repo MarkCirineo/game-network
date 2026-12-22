@@ -13,6 +13,7 @@ import { WordScrambleEngine } from './WordScrambleEngine.js';
 import { ReactionRaceEngine } from './ReactionRaceEngine.js';
 import { HangmanEngine } from './HangmanEngine.js';
 import { RuleOutEngine } from './RuleOutEngine.js';
+import { DotsAndBoxesEngine } from './DotsAndBoxesEngine.js';
 
 /**
  * Registry of all available game engines, keyed by game ID.
@@ -29,6 +30,7 @@ engineRegistry.set('word-scramble', new WordScrambleEngine());
 engineRegistry.set('reaction-race', new ReactionRaceEngine());
 engineRegistry.set('hangman', new HangmanEngine());
 engineRegistry.set('rule-out', new RuleOutEngine());
+engineRegistry.set('dots-and-boxes', new DotsAndBoxesEngine());
 
 /**
  * Retrieve a game engine by its game ID.
