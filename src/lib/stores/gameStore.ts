@@ -93,13 +93,19 @@ const initialState = {
 
 export const DEFAULT_GAME_OVER_DELAY_MS = 2500;
 
+/** The delayed game_over still to be shown, if any */
+let gameOverTimer: ReturnType<typeof setTimeout> | undefined;
+
 export const useGameStore = create<GameStore>((set, get) => ({
   ...initialState,
   gameOverDelayMs: DEFAULT_GAME_OVER_DELAY_MS,
 
   setConnectionStatus: (status) => set({ connectionStatus: status }),
 
-  setRoomState: (room) =>
+  setRoomState: (room) => {
+    // This is the whole truth: a delayed game_over must not override it
+    clearTimeout(gameOverTimer);
+    const finished = room.phase === "finished";
     set({
       roomCode: room.roomCode,
       gameId: room.gameId,
@@ -109,7 +115,13 @@ export const useGameStore = create<GameStore>((set, get) => ({
       hostId: room.hostId,
       lobbyOptions: room.lobbyOptions ?? {},
       gameState: room.gameState ?? get().gameState,
-    }),
+      // Kept by the server so a refresh at game over shows the result again
+      gameResult: finished ? (room.gameResult ?? get().gameResult) : null,
+      rematchRequests: finished
+        ? new Set(room.rematchVotes ?? get().rematchRequests)
+        : new Set(),
+    });
+  },
 
   setGameState: (state) => set({ gameState: state }),
   setGameResult: (result) => set({ gameResult: result, phase: "finished" }),
@@ -191,6 +203,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
         store.removeSpectator(msg.spectatorId);
         break;
       case "game_started":
+        clearTimeout(gameOverTimer);
         set({ phase: "playing", gameState: msg.initialState, gameResult: null, rematchRequests: new Set() });
         break;
       case "game_over": {
@@ -202,11 +215,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
           store.setGameResult(msg.result);
           break;
         }
-        const timer = setTimeout(() => {
+        clearTimeout(gameOverTimer);
+        gameOverTimer = setTimeout(() => {
           store.setGameResult(msg.result);
         }, delay);
-        // Store the timer so it can be cleared on reset
-        set({ _gameOverTimer: timer } as Partial<GameStore>);
         break;
       }
       case "host_changed":
@@ -232,7 +244,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
     }
   },
 
-  reset: () => set({ ...initialState, rematchRequests: new Set(), joinError: null }),
+  reset: () => {
+    clearTimeout(gameOverTimer);
+    set({ ...initialState, rematchRequests: new Set(), joinError: null });
+  },
 
   get isMyTurn() {
     const state = get();

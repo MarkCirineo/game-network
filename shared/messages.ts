@@ -41,6 +41,10 @@ export interface RoomState {
   gameOptionsSchema?: GameOptionSchema[];
   /** The host's current lobby choices, for everyone to see (only vetted values) */
   lobbyOptions?: Record<string, string | number>;
+  /** How the game ended, while the phase is finished */
+  gameResult?: GameStatus;
+  /** Player IDs that asked for a rematch, while the phase is finished */
+  rematchVotes?: string[];
 }
 
 export interface GameStatus {
