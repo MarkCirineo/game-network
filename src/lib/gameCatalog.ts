@@ -74,6 +74,28 @@ export const gameCatalog: CatalogGame[] = [
     ],
   },
   {
+    id: "reversi",
+    emoji: "⚪",
+    name: "Reversi",
+    shortDescription: "Trap discs, flip them, own the board",
+    description:
+      "The classic disc-flipping strategy game for two. Trap a line of your opponent's discs between two of yours to flip them to your color. Most discs when nobody can move wins!",
+    category: "strategy",
+    minPlayers: 2,
+    maxPlayers: 2,
+    players: "2 players",
+    duration: "5–15 min",
+    accentColor: "#65A30D",
+    tags: ["classic", "strategy", "two-player", "grid"],
+    rules: [
+      "Dark goes first, then players take turns placing one disc",
+      "Every move must trap at least one opposing disc in a straight line between the new disc and another of yours",
+      "Lines run across, down, and diagonally, and every disc you trap flips to your color",
+      "If you have no legal move, your turn is skipped",
+      "When neither player can move, the player with the most discs wins",
+    ],
+  },
+  {
     id: "tic-tac-toe",
     emoji: "❌",
     name: "Tic Tac Toe",
