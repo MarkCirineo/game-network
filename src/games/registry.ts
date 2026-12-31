@@ -14,6 +14,7 @@ import wordScramble from './word-scramble';
 import reactionRace from './reaction-race';
 import hangman from './hangman';
 import ruleOut from './rule-out';
+import dotsAndBoxes from './dots-and-boxes';
 
 // ------------------------------------------------------------
 // Internal registry map (id → definition)
@@ -28,6 +29,7 @@ const games: Record<string, GameDefinition> = {
   [reactionRace.id]: reactionRace,
   [hangman.id]: hangman,
   [ruleOut.id]: ruleOut,
+  [dotsAndBoxes.id]: dotsAndBoxes,
 };
 
 // ------------------------------------------------------------
