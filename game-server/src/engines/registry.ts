@@ -14,6 +14,7 @@ import { ReactionRaceEngine } from './ReactionRaceEngine.js';
 import { HangmanEngine } from './HangmanEngine.js';
 import { RuleOutEngine } from './RuleOutEngine.js';
 import { DotsAndBoxesEngine } from './DotsAndBoxesEngine.js';
+import { CodeBreakerEngine } from './CodeBreakerEngine.js';
 
 /**
  * Registry of all available game engines, keyed by game ID.
@@ -31,6 +32,7 @@ engineRegistry.set('reaction-race', new ReactionRaceEngine());
 engineRegistry.set('hangman', new HangmanEngine());
 engineRegistry.set('rule-out', new RuleOutEngine());
 engineRegistry.set('dots-and-boxes', new DotsAndBoxesEngine());
+engineRegistry.set('code-breaker', new CodeBreakerEngine());
 
 /**
  * Retrieve a game engine by its game ID.
