@@ -13,6 +13,7 @@ import { reactionRaceGuide } from "./reaction-race";
 import { hangmanGuide } from "./hangman";
 import { ruleOutGuide } from "./rule-out";
 import { dotsAndBoxesGuide } from "./dots-and-boxes";
+import { liarsDiceGuide } from "./liars-dice";
 import { dailyRankGuide } from "./daily-rank";
 
 export type { GameGuide, HowToStep, StrategyTip, Variation, FaqItem, GearItem, RelatedTool } from "./types";
@@ -27,6 +28,7 @@ const guides: Record<string, GameGuide> = {
   [hangmanGuide.gameId]: hangmanGuide,
   [ruleOutGuide.gameId]: ruleOutGuide,
   [dotsAndBoxesGuide.gameId]: dotsAndBoxesGuide,
+  [liarsDiceGuide.gameId]: liarsDiceGuide,
   [dailyRankGuide.gameId]: dailyRankGuide,
 };
 
