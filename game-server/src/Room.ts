@@ -49,6 +49,8 @@ export interface RoomSnapshot {
   createdAt: number;
   lastActivity: number;
   rematchVotes: string[];
+  gameResult?: GameStatus | null;
+  leftAfterGame?: PlayerInfo[];
   gamesPlayed?: number;
   peakPlayers?: number;
   gameStartedAt?: number | null;
@@ -104,6 +106,12 @@ export class Room {
 
   /** Player IDs that have requested a rematch */
   private rematchVotes: Set<string>;
+
+  /** How the last game ended, while the phase is finished */
+  private gameResult: GameStatus | null = null;
+
+  /** Players removed since the game ended: the result still shows their names */
+  private leftAfterGame: PlayerInfo[] = [];
 
   /** Resolved game options for the current/last game */
   private gameOptions: Record<string, unknown> = {};
@@ -203,7 +211,7 @@ export class Room {
       roomCode: this.roomCode,
       gameId: this.gameId,
       phase: this.phase,
-      players: Array.from(this.players.values()).map((p) => this.toPlayerInfo(p)),
+      players: [...Array.from(this.players.values()).map((p) => this.toPlayerInfo(p)), ...this.leftAfterGame],
       spectators: Array.from(this.spectators.values()).map((s) => this.toSpectatorInfo(s)),
       hostId: this.hostId ?? '',
       gameState:
@@ -213,6 +221,10 @@ export class Room {
       createdAt: this.createdAt,
       gameOptionsSchema: this.gameEngine.getOptionsSchema(),
       lobbyOptions: this.lobbyOptions,
+      ...(this.phase === 'finished' && {
+        gameResult: this.gameResult ?? undefined,
+        rematchVotes: Array.from(this.rematchVotes),
+      }),
     };
   }
 
@@ -508,6 +520,9 @@ export class Room {
     }
 
     this.players.delete(id);
+    if (this.phase === 'finished') {
+      this.leftAfterGame.push({ ...this.toPlayerInfo(player), isHost: false, isConnected: false });
+    }
     this.joinOrder = this.joinOrder.filter((pid) => pid !== id);
     this.lastActivity = Date.now();
 
@@ -801,6 +816,8 @@ export class Room {
       player.isReady = false;
     }
     this.rematchVotes.clear();
+    this.gameResult = null;
+    this.leftAfterGame = [];
 
     // Some games can't be replayed as-is (a free trial of a paid board):
     // back to the lobby, where the host picks again
@@ -915,6 +932,7 @@ export class Room {
       reportGameResult({ id, ...report });
     }
     this.gameParticipants = null;
+    this.gameResult = finalStatus;
 
     this.broadcast({ type: 'game_over', result: finalStatus });
 
@@ -989,6 +1007,8 @@ export class Room {
       createdAt: this.createdAt,
       lastActivity: this.lastActivity,
       rematchVotes: Array.from(this.rematchVotes),
+      gameResult: this.gameResult,
+      leftAfterGame: this.leftAfterGame,
       gamesPlayed: this.gamesPlayed,
       peakPlayers: this.peakPlayers,
       gameStartedAt: this.gameStartedAt,
@@ -1016,6 +1036,8 @@ export class Room {
     });
     room.lastActivity = snapshot.lastActivity;
     room.rematchVotes = new Set(snapshot.rematchVotes);
+    room.gameResult = snapshot.gameResult ?? null;
+    room.leftAfterGame = snapshot.leftAfterGame ?? [];
     room.gamesPlayed = snapshot.gamesPlayed ?? 0;
     room.peakPlayers = snapshot.peakPlayers ?? snapshot.players.length;
     room.gameStartedAt = snapshot.gameStartedAt ?? null;
