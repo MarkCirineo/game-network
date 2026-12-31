@@ -99,6 +99,8 @@ export function GameOver({
         playerId,
         score,
       }))
+      // Someone who left mid-game can still have a place in the stats, but has no name here
+      .filter(({ player }) => player !== undefined)
       .sort((a, b) => b.score - a.score);
   }, [result.scores, players]);
 
