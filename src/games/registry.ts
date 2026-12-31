@@ -15,6 +15,7 @@ import reactionRace from './reaction-race';
 import hangman from './hangman';
 import ruleOut from './rule-out';
 import dotsAndBoxes from './dots-and-boxes';
+import memoryMatch from './memory-match';
 
 // ------------------------------------------------------------
 // Internal registry map (id → definition)
@@ -30,6 +31,7 @@ const games: Record<string, GameDefinition> = {
   [hangman.id]: hangman,
   [ruleOut.id]: ruleOut,
   [dotsAndBoxes.id]: dotsAndBoxes,
+  [memoryMatch.id]: memoryMatch,
 };
 
 // ------------------------------------------------------------
